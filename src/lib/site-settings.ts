@@ -15,9 +15,10 @@ export const SETTINGS = {
   cvLabel: { key: "papers.cv.label", fallback: "السيرة الذاتية" },
   /** Conference logo: "" Nizwa (default), "original" first conference, else upload version. */
   logoVersion: { key: "brand.conferenceLogo.v", fallback: "" },
-  /** Home-page sections: «محاور المؤتمر» and the conference program. */
+  /** Home-page sections: «محاور المؤتمر», the conference program and the countdown. */
   tracksShow: { key: "site.tracks.show", fallback: "1" },
   programShow: { key: "site.program.show", fallback: "1" },
+  countdownShow: { key: "site.countdown.show", fallback: "1" },
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;

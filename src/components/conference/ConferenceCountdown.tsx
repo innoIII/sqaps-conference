@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { CalendarClock, Hourglass } from "lucide-react";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { conferenceInfo } from "@/lib/conference-info";
+import { setting } from "@/lib/site-settings";
 
 /**
  * Conference Countdown — animated countdown to the conference start date.
@@ -127,6 +128,9 @@ export function ConferenceCountdown() {
     { label: "دقيقة", value: timeLeft.minutes, max: 60 },
     { label: "ثانية", value: timeLeft.seconds, max: 60 },
   ];
+
+  // Can be switched off in admin → الإعدادات العامة.
+  if (setting(get, "countdownShow") === "0") return null;
 
   return (
     <section

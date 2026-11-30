@@ -7,6 +7,7 @@ import {
   Check,
   FileBadge,
   FileText,
+  Hourglass,
   Layers3,
   Loader2,
   MessageSquareText,
@@ -24,6 +25,7 @@ interface Draft {
   questionsEnabled: boolean;
   tracksShow: boolean;
   programShow: boolean;
+  countdownShow: boolean;
 }
 
 const MAX_LABEL = 40;
@@ -31,8 +33,8 @@ const MAX_LABEL = 40;
 /**
  * The file columns of the sessions' papers table (paper, CV: shown or not, and
  * their names — e.g. «العرض التقديمي»), the home-page sections («المحاور»,
- * program) and audience questions on/off (the
- * floating button, the /qn form and the questions API). One «حفظ» writes all.
+ * program, countdown) and audience questions on/off (the floating button, the
+ * /qn form and the questions API). One «حفظ» writes all.
  */
 export function DisplaySettings() {
   const { get, loading, setMany } = useSiteContentValue();
@@ -49,6 +51,7 @@ export function DisplaySettings() {
     questionsEnabled: setting(get, "questionsEnabled") !== "0",
     tracksShow: setting(get, "tracksShow") !== "0",
     programShow: setting(get, "programShow") !== "0",
+    countdownShow: setting(get, "countdownShow") !== "0",
   };
   const form = draft ?? saved;
   const edit = (patch: Partial<Draft>) => {
@@ -77,6 +80,7 @@ export function DisplaySettings() {
       [SETTINGS.questionsEnabled.key]: form.questionsEnabled ? "1" : "0",
       [SETTINGS.tracksShow.key]: form.tracksShow ? "1" : "0",
       [SETTINGS.programShow.key]: form.programShow ? "1" : "0",
+      [SETTINGS.countdownShow.key]: form.countdownShow ? "1" : "0",
     };
     setSaving(true);
     setMessage(null);
@@ -165,7 +169,7 @@ export function DisplaySettings() {
         </div>
 
         {/* Home-page sections */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {[
             {
               id: "tracks",
@@ -182,6 +186,14 @@ export function DisplaySettings() {
               checked: form.programShow,
               set: (v: boolean) => edit({ programShow: v }),
               note: "البرنامج في الصفحة الرئيسية، ورابط «البرنامج». محتوى البرنامج يبقى محفوظاً.",
+            },
+            {
+              id: "countdown",
+              icon: Hourglass,
+              title: "العدّاد",
+              checked: form.countdownShow,
+              set: (v: boolean) => edit({ countdownShow: v }),
+              note: "بطاقة العد التنازلي («منعقد الآن» و«انتهى المؤتمر») في الصفحة الرئيسية.",
             },
           ].map((s) => (
             <div key={s.id} className="rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] p-4">
