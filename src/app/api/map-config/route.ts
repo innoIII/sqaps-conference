@@ -79,11 +79,15 @@ export async function GET() {
       getContent("tracks.count"),
     ]);
     const n = parseInt(count, 10) || 0;
-    const visible = sessions.filter((s) => s.trackId <= n);
+    const existing = sessions.filter((s) => s.trackId <= n);
     const titleRows = await db.siteContent.findMany({
-      where: { key: { in: visible.map((s) => `track.${s.trackId}.title`) } },
+      where: {
+        key: { in: existing.flatMap((s) => [`track.${s.trackId}.title`, `track.${s.trackId}.hidden`]) },
+      },
     });
     const titleOf = new Map(titleRows.map((r) => [r.key, r.value]));
+    // Sessions hidden in /admin → الإعدادات العامة are left off the map.
+    const visible = existing.filter((s) => titleOf.get(`track.${s.trackId}.hidden`) !== "1");
     const titles = visible.map((s) => titleOf.get(`track.${s.trackId}.title`));
     const config = row ? (JSON.parse(row.value) as { items: MapItem[] }) : null;
     const halls = hallsFromConfig(config);

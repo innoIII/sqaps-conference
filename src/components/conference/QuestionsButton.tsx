@@ -22,7 +22,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useTrackQuestions } from "@/hooks/use-track-questions";
-import { tracks as staticTracks } from "@/lib/tracks";
+import { tracks as staticTracks, isTrackHidden, visibleTrackIds } from "@/lib/tracks";
 import { confirmDelete } from "@/lib/confirm-delete";
 import { useSiteContentValue } from "./SiteContentProvider";
 import type { AudienceQuestion } from "@/types";
@@ -290,7 +290,7 @@ function QuestionForm({
       id,
       title: get(`track.${id}.title`, `الجلسة ${id}`),
     };
-  });
+  }).filter((t) => !isTrackHidden(get, t.id)); // hidden sessions are not offered
 
   // Sync the track selector when the user switches tracks on the main page.
   useEffect(() => {
@@ -333,7 +333,7 @@ function QuestionForm({
       <div
         className="mb-3 grid gap-1.5"
         style={{
-          gridTemplateColumns: `repeat(${Math.min(trackCount, 6)}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${Math.max(1, Math.min(dynamicTracks.length, 6))}, minmax(0, 1fr))`,
         }}
       >
         {dynamicTracks.map((t) => {
@@ -432,6 +432,7 @@ interface QuestionsButtonProps {
  */
 export function QuestionsButton({ trackId }: QuestionsButtonProps) {
   const [open, setOpen] = useState(false);
+  const { get } = useSiteContentValue();
   const { questions, loading, live, newCount, submit, deleteQuestion, clearAll, reload } =
     useTrackQuestions(open, trackId);
 
@@ -453,6 +454,10 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
   }, [open, handleKey]);
 
   const count = useMemo(() => questions.length, [questions]);
+
+  // Every session hidden (admin → الإعدادات العامة): nothing to ask about.
+  const trackCount = parseInt(get("tracks.count", String(staticTracks.length)), 10) || staticTracks.length;
+  if (visibleTrackIds(get, trackCount).length === 0) return null;
 
   return (
     <>

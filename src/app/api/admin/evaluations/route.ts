@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getContent } from "@/lib/site-content-server";
-import { trackNumber } from "@/lib/tracks";
+import { isTrackHidden, trackNumber } from "@/lib/tracks";
+import { isAdminAuthorized, adminChallenge } from "@/lib/admin-auth";
 import { RUBRIC, RUBRIC_MAX } from "@/lib/ai-prompts";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +14,12 @@ export const maxDuration = 30;
  *
  * Every session with its papers and the cached AI evaluation of each
  * (table ai_evaluations, written by POST /api/ai/analyze action "evaluate").
+ * Sessions hidden from visitors (admin → الإعدادات العامة) are skipped unless
+ * `?hidden=1`; each session carries `hidden`.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  if (!isAdminAuthorized(request.headers.get("authorization"))) return adminChallenge();
+  const withHidden = new URL(request.url).searchParams.get("hidden") === "1";
   const n = parseInt(await getContent("tracks.count"), 10) || 0;
   const [sessions, evals] = await Promise.all([
     db.trackSession.findMany({ include: { papers: { orderBy: { slot: "asc" } } } }),
@@ -26,6 +31,8 @@ export async function GET() {
 
   const tracks: unknown[] = [];
   for (let t = 1; t <= n; t++) {
+    const hidden = isTrackHidden(get, t);
+    if (hidden && !withHidden) continue;
     const papers = (sessions.find((s) => s.trackId === t)?.papers ?? [])
       .filter((p) => p.title || p.researcher)
       .map((p) => {
@@ -57,6 +64,7 @@ export async function GET() {
       trackId: t,
       number: trackNumber(get, t),
       title: get(`track.${t}.title`, `الجلسة ${t}`),
+      hidden,
       papers,
     });
   }

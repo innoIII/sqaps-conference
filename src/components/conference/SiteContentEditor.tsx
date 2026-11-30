@@ -232,6 +232,8 @@ export function SiteContentEditor() {
         updated[`track.${newId}.title`] = get(`track.${oldId}.title`);
         updated[`track.${newId}.subtitle`] = get(`track.${oldId}.subtitle`);
         if (values[`track.${oldId}.number`] !== undefined) updated[`track.${newId}.number`] = values[`track.${oldId}.number`];
+        // Hidden / shown (الإعدادات العامة) moves with the session.
+        updated[`track.${newId}.hidden`] = values[`track.${oldId}.hidden`] ?? "";
       }
       // Keys to delete from the global context (the old last track's keys).
       const keysToDelete: string[] = [
@@ -239,6 +241,7 @@ export function SiteContentEditor() {
         `track.${count}.subtitle`,
         `track.${count}.number`,
         `track.${count}.icon`,
+        `track.${count}.hidden`,
       ];
 
       // Update local editor state.

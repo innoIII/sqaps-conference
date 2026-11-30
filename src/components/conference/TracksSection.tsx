@@ -3,7 +3,7 @@
 import { Layers3 } from "lucide-react";
 import { TrackList } from "./TrackList";
 import { useSiteContentValue } from "./SiteContentProvider";
-import { tracks as staticTracks } from "@/lib/tracks";
+import { tracks as staticTracks, visibleTrackIds } from "@/lib/tracks";
 
 interface TracksSectionProps {
   selectedId: number;
@@ -22,8 +22,10 @@ export function TracksSection({ selectedId, onSelect }: TracksSectionProps) {
     parseInt(get("tracks.count", String(staticTracks.length)), 10) ||
       staticTracks.length,
   );
+  // Only the sessions visitors can see (hidden ones are left out).
+  const shownCount = visibleTrackIds(get, trackCount).length;
   // Convert to Arabic-Indic digits for display.
-  const arabicCount = trackCount.toLocaleString("ar-EG");
+  const arabicCount = shownCount.toLocaleString("ar-EG");
 
   return (
     <section

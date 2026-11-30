@@ -22,6 +22,7 @@ import { tracks as staticTracks, trackNumber } from "@/lib/tracks";
 import { printReport, downloadWord, type ExportDoc } from "@/lib/report-export";
 import { confirmDelete } from "@/lib/confirm-delete";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { useTrackVisibility, ShowHiddenToggle, HiddenBadge } from "./HiddenTracks";
 import type { AudienceQuestion, ResearchPaper } from "@/types";
 
 /**
@@ -221,11 +222,11 @@ function AdminQuestionItem({
 
 export function QuestionsAdmin() {
   const { get } = useSiteContentValue();
-  const [byTrack, setByTrack] = useState<Record<number, AudienceQuestion[]>>(
+  const [loadedByTrack, setByTrack] = useState<Record<number, AudienceQuestion[]>>(
     {},
   );
   const [loading, setLoading] = useState(true);
-  const [activeTrack, setActiveTrack] = useState<number>(0); // 0 = all tracks
+  const [chosenTrack, setActiveTrack] = useState<number>(0); // 0 = all tracks
   const [search, setSearch] = useState("");
   const [filterPaper, setFilterPaper] = useState<"all" | "with-paper" | "general">("all");
   const [papers, setPapers] = useState<Record<number, ResearchPaper[]>>({});
@@ -237,8 +238,9 @@ export function QuestionsAdmin() {
     parseInt(get("tracks.count", String(staticTracks.length)), 10) ||
       staticTracks.length,
   );
-  const dynamicTracks = Array.from({ length: trackCount }, (_, i) => {
-    const id = i + 1;
+  // Hidden sessions are left out unless «عرض الجلسات المخفية» is on.
+  const visibility = useTrackVisibility(trackCount);
+  const dynamicTracks = visibility.shownIds.map((id) => {
     return {
       id,
       title: get(
@@ -251,6 +253,15 @@ export function QuestionsAdmin() {
       ),
     };
   });
+  const activeTrack = visibility.isShown(chosenTrack) ? chosenTrack : 0;
+  // Only the listed sessions' questions count, show and export.
+  const shownKey = visibility.shownIds.join(",");
+  const byTrack = useMemo(() => {
+    const shown = new Set(shownKey.split(",").map(Number));
+    return Object.fromEntries(
+      Object.entries(loadedByTrack).filter(([id]) => shown.has(Number(id))),
+    ) as Record<number, AudienceQuestion[]>;
+  }, [loadedByTrack, shownKey]);
 
   const loadAll = useCallback(() => {
     setLoading(true);
@@ -339,10 +350,19 @@ export function QuestionsAdmin() {
     [loadAll],
   );
 
+  // «حذف الكل» removes the listed sessions' questions only: while hidden
+  // sessions are not listed, theirs are kept.
+  const allListed = visibility.shownIds.length === trackCount;
   const handleClearAll = useCallback(async () => {
-    await fetch("/api/questions?all=true", { method: "DELETE" });
+    if (allListed) {
+      await fetch("/api/questions?all=true", { method: "DELETE" });
+    } else {
+      for (const id of shownKey.split(",").filter(Boolean)) {
+        await fetch(`/api/questions?trackId=${id}`, { method: "DELETE" });
+      }
+    }
     loadAll();
-  }, [loadAll]);
+  }, [loadAll, allListed, shownKey]);
 
   // Determine which tracks to show — in "All" mode, hide tracks with 0 questions
   // (after filtering) for a cleaner view. In per-track mode, always show.
@@ -507,7 +527,7 @@ export function QuestionsAdmin() {
             <button
               type="button"
               onClick={() => {
-                if (confirmDelete(`حذف جميع الأسئلة من كل الجلسات (${totalRaw} سؤال)؟`)) handleClearAll();
+                if (confirmDelete(`حذف جميع الأسئلة من ${allListed ? "كل الجلسات" : "الجلسات المعروضة"} (${totalRaw} سؤال)؟`)) handleClearAll();
               }}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-bold text-[#B91C1C] transition-colors hover:bg-red-100"
               dir="rtl"
@@ -673,9 +693,16 @@ export function QuestionsAdmin() {
                 {t.id}
               </span>
               ({count})
+              {visibility.isHidden(t.id) && <HiddenBadge />}
             </button>
           );
         })}
+        <ShowHiddenToggle
+          checked={visibility.showHidden}
+          onChange={visibility.setShowHidden}
+          hiddenCount={visibility.hiddenIds.length}
+          className="mr-auto"
+        />
       </div>
 
       {/* Loading */}
@@ -709,8 +736,9 @@ export function QuestionsAdmin() {
                     {t.id}
                   </span>
                   <div>
-                    <h4 className="text-sm font-bold" dir="rtl">
+                    <h4 className="flex items-center gap-2 text-sm font-bold" dir="rtl">
                       {t.title}
+                      {visibility.isHidden(t.id) && <HiddenBadge />}
                     </h4>
                     <p className="text-[10px] text-white/80" dir="rtl">
                       {qs.length} سؤال

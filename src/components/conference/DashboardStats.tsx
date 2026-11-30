@@ -11,7 +11,7 @@ import {
   TrendingUp,
   RefreshCw,
 } from "lucide-react";
-import { tracks as staticTracks } from "@/lib/tracks";
+import { tracks as staticTracks, visibleTrackIds } from "@/lib/tracks";
 import { useSiteContentValue } from "./SiteContentProvider";
 
 interface DashboardStats {
@@ -52,47 +52,31 @@ export function DashboardStats() {
     parseInt(get("tracks.count", String(staticTracks.length)), 10) ||
       staticTracks.length,
   );
+  // Only sessions visible to the public are counted (hidden ones belong to a
+  // previous conference — admin → الإعدادات العامة).
+  const idsKey = visibleTrackIds(get, trackCount).join(",");
 
   const loadStats = useCallback(async () => {
     setLoading(true);
+    const ids = idsKey ? idsKey.split(",").map(Number) : [];
     try {
-      // Fetch all data in parallel.
-      const [questionsRes, reportsRes, sessionsRes] = await Promise.all([
-        fetch("/api/questions?all=1", { cache: "no-store" }).catch(() => null),
-        ...Array.from({ length: trackCount }, (_, i) =>
-          fetch(`/api/sessions/${i + 1}/report?paperSlot=all`, {
+      // Questions, one session at a time (GET /api/questions lists a single
+      // session — `trackId`, default 1).
+      const questionsByTrack = await Promise.all(
+        ids.map(async (trackId) => {
+          const res = await fetch(`/api/questions?trackId=${trackId}`, {
             cache: "no-store",
-          }).catch(() => null),
-        ),
-        ...Array.from({ length: trackCount }, (_, i) =>
-          fetch(`/api/sessions/${i + 1}`, { cache: "no-store" }).catch(
-            () => null,
-          ),
-        ),
-      ]);
-
-      // Parse questions.
-      let totalQuestions = 0;
-      const questionsByTrack: { trackId: number; count: number }[] = [];
-      if (questionsRes && questionsRes.ok) {
-        const qData = await questionsRes.json().catch(() => ({ questions: [] }));
-        const questions = qData.questions ?? [];
-        totalQuestions = questions.length;
-        for (let i = 1; i <= trackCount; i++) {
-          const count = questions.filter((q: { trackId?: number }) => q.trackId === i).length;
-          questionsByTrack.push({ trackId: i, count });
-        }
-      } else {
-        for (let i = 1; i <= trackCount; i++) {
-          questionsByTrack.push({ trackId: i, count: 0 });
-        }
-      }
+          }).catch(() => null);
+          const data = res && res.ok ? await res.json().catch(() => ({})) : {};
+          return { trackId, count: (data.questions ?? []).length as number };
+        }),
+      );
+      const totalQuestions = questionsByTrack.reduce((n, q) => n + q.count, 0);
 
       // Parse reports (from the report fetches).
       let totalReports = 0;
       const reportsByTrack: { trackId: number; count: number }[] = [];
-      const reportsResults = Array.from({ length: trackCount }, (_, i) => i + 1);
-      for (const trackId of reportsResults) {
+      for (const trackId of ids) {
         const res = await fetch(`/api/sessions/${trackId}/report?paperSlot=all`, {
           cache: "no-store",
         }).catch(() => null);
@@ -112,7 +96,7 @@ export function DashboardStats() {
       let totalPapers = 0;
       let totalPdfFiles = 0;
       const papersByTrack: { trackId: number; count: number }[] = [];
-      for (let trackId = 1; trackId <= trackCount; trackId++) {
+      for (const trackId of ids) {
         const res = await fetch(`/api/sessions/${trackId}`, {
           cache: "no-store",
         }).catch(() => null);
@@ -149,7 +133,7 @@ export function DashboardStats() {
     } finally {
       setLoading(false);
     }
-  }, [trackCount]);
+  }, [idsKey]);
 
   useEffect(() => {
     loadStats();
@@ -280,7 +264,7 @@ export function DashboardStats() {
                 </tr>
               </thead>
               <tbody>
-                {Array.from({ length: trackCount }, (_, i) => i + 1).map((trackId) => {
+                {stats.questionsByTrack.map(({ trackId }) => {
                   const qCount =
                     stats.questionsByTrack.find((q) => q.trackId === trackId)?.count ?? 0;
                   const rCount =

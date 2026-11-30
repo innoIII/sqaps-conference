@@ -11,7 +11,7 @@ import {
   X,
   FileText,
 } from "lucide-react";
-import { tracks, getTrackById } from "@/lib/tracks";
+import { tracks, getTrackById, isTrackHidden } from "@/lib/tracks";
 import { useSiteContentValue } from "@/components/conference/SiteContentProvider";
 
 /** A random id per browser, so the question rate limit counts people, not the venue Wi-Fi. */
@@ -125,7 +125,9 @@ export default function QnPage() {
       folder: staticTrack?.folder ?? `track-${id}`,
       sessionId: staticTrack?.sessionId ?? `track-${id}`,
     };
-  });
+  }).filter((t) => !isTrackHidden(get, t.id)); // hidden sessions are not offered
+  // /qn?s=N of a hidden session (an old QR code): no form, a notice instead.
+  const unavailable = trackConfirmed && trackId > 0 && isTrackHidden(get, trackId);
 
   const selectedTrack = trackId > 0
     ? dynamicTracks.find((t) => t.id === trackId)
@@ -239,6 +241,11 @@ export default function QnPage() {
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0B1B3D] text-[10px] font-bold text-[#D4AF37]">١</span>
                 اختر الجلسة التي تريد طرح سؤالك فيها
               </label>
+              {dynamicTracks.length === 0 && (
+                <p className="rounded-xl bg-[#F5F6F8] p-4 text-center text-sm text-[#6B7280]" dir="rtl">
+                  لا توجد جلسات متاحة حالياً
+                </p>
+              )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {dynamicTracks.map((t) => {
                   const active = t.id === trackId;
@@ -326,8 +333,16 @@ export default function QnPage() {
             </div>
           )}
 
+          {unavailable && (
+            <div className="flex flex-col items-center gap-2 p-8 text-center" dir="rtl">
+              <AlertCircle className="h-8 w-8 text-[#D4AF37]" aria-hidden />
+              <p className="text-base font-bold text-[#0B1B3D]">الجلسة غير متاحة حالياً</p>
+              <p className="text-xs text-[#6B7280]">يمكنك اختيار جلسة أخرى من زر «تغيير الجلسة».</p>
+            </div>
+          )}
+
           {/* ── STEP 2: Question form (only after track confirmed) ── */}
-          {trackConfirmed && trackId > 0 && (
+          {trackConfirmed && trackId > 0 && !unavailable && (
             <form onSubmit={handleSubmit} className="space-y-5 p-6">
               {/* Paper selector — dynamic from DB */}
               {papersLoading ? (

@@ -12,7 +12,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { schedule, type ScheduleDay } from "@/lib/conference-info";
-import { getTrackById } from "@/lib/tracks";
+import { getTrackById, isTrackHidden } from "@/lib/tracks";
 import { SectionHeading } from "./SectionHeading";
 import { useSiteContentValue } from "./SiteContentProvider";
 
@@ -97,7 +97,8 @@ export function ScheduleSection() {
         type,
         trackId: Number.isFinite(trackIdNum) ? trackIdNum : undefined,
       };
-    });
+      // Items of a session hidden in /admin → الإعدادات العامة are left out.
+    }).filter((s) => !(s.trackId && isTrackHidden(get, s.trackId)));
     return {
       day: get(`schedule.day${dayIdx + 1}.label`, staticDay?.day ?? `اليوم ${dayIdx + 1}`),
       date: get(`schedule.day${dayIdx + 1}.date`, staticDay?.date ?? ""),

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Award, Loader2, RefreshCw, Printer, FileDown, ScrollText, AlertCircle } from "lucide-react";
 import { printReport, downloadWord, type ExportDoc } from "@/lib/report-export";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { useTrackVisibility, ShowHiddenToggle, HiddenBadge } from "./HiddenTracks";
 import { RichText } from "./RichText";
 
 interface PaperRow {
@@ -22,6 +23,8 @@ interface TrackRow {
   trackId: number;
   number: string;
   title: string;
+  /** Hidden from visitors (only returned with ?hidden=1). */
+  hidden?: boolean;
   papers: PaperRow[];
 }
 
@@ -45,17 +48,22 @@ export function EvaluationsAdmin() {
   const [drafting, setDrafting] = useState(false);
   const [statementError, setStatementError] = useState<string | null>(null);
 
+  // Hidden sessions (admin → الإعدادات العامة) are left out — table and exports —
+  // unless «عرض الجلسات المخفية» is on.
+  const visibility = useTrackVisibility(parseInt(get("tracks.count", "0"), 10) || 0);
+  const { showHidden } = visibility;
+
   const load = useCallback(() => {
     setLoading(true);
     setError(null);
-    fetch("/api/admin/evaluations", { cache: "no-store" })
+    fetch(`/api/admin/evaluations${showHidden ? "?hidden=1" : ""}`, { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) throw new Error();
         setData((await r.json()) as EvaluationsResponse);
       })
       .catch(() => setError("تعذر تحميل التقييمات"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [showHidden]);
 
   useEffect(load, [load]);
 
@@ -170,6 +178,15 @@ export function EvaluationsAdmin() {
           </p>
         ) : (
           <div className="space-y-6 p-5">
+            {visibility.hiddenIds.length > 0 && (
+              <div className="flex justify-end">
+                <ShowHiddenToggle
+                  checked={showHidden}
+                  onChange={visibility.setShowHidden}
+                  hiddenCount={visibility.hiddenIds.length}
+                />
+              </div>
+            )}
             {data?.tracks.map((t) => (
               <div key={t.trackId}>
                 <h3 className="mb-2 flex items-center gap-2 text-sm font-extrabold text-[#0B1B3D]">
@@ -179,6 +196,7 @@ export function EvaluationsAdmin() {
                     </span>
                   )}
                   {sessionName(t)}
+                  {t.hidden && <HiddenBadge />}
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-[#E2E5EC]">
                   <table className="w-full min-w-[640px] text-sm">

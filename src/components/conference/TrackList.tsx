@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { tracks as staticTracks } from "@/lib/tracks";
+import { tracks as staticTracks, isTrackHidden } from "@/lib/tracks";
 import type { Track } from "@/types";
 import { TrackItem } from "./TrackItem";
 import { useSiteContentValue } from "./SiteContentProvider";
@@ -30,7 +30,7 @@ export function TrackList({ selectedId, onSelect }: TrackListProps) {
       staticTracks.length,
   );
 
-  const dynamicTracks: Track[] = Array.from({ length: trackCount }, (_, i) => {
+  const allTracks: Track[] = Array.from({ length: trackCount }, (_, i) => {
     const id = i + 1;
     const staticTrack = staticTracks.find((t) => t.id === id);
     return {
@@ -43,11 +43,15 @@ export function TrackList({ selectedId, onSelect }: TrackListProps) {
     };
   });
 
+  // Sessions hidden in /admin → الإعدادات العامة are not listed.
+  const dynamicTracks = allTracks.filter((t) => !isTrackHidden(get, t.id));
+  const shownCount = dynamicTracks.length;
+
   // Responsive grid columns based on track count.
   const gridCols =
-    trackCount <= 3
+    shownCount <= 3
       ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3"
-      : trackCount <= 5
+      : shownCount <= 5
         ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
         : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6";
 

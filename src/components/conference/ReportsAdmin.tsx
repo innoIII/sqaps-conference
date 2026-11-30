@@ -24,6 +24,7 @@ import { printReport, downloadWord, type ExportDoc } from "@/lib/report-export";
 import { confirmDelete } from "@/lib/confirm-delete";
 import type { ResearchPaper, TrackSessionInfo } from "@/types";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { useTrackVisibility, ShowHiddenToggle, HiddenBadge } from "./HiddenTracks";
 
 /** Session header + papers, for the export letterhead. */
 interface SessionData {
@@ -65,9 +66,9 @@ function roleLabel(role: ReportItem["role"]): string {
 
 export function ReportsAdmin() {
   const { get } = useSiteContentValue();
-  const [allReports, setAllReports] = useState<ReportItem[]>([]);
+  const [loadedReports, setAllReports] = useState<ReportItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTrack, setActiveTrack] = useState<number>(0); // 0 = all
+  const [chosenTrack, setActiveTrack] = useState<number>(0); // 0 = all
   const [search, setSearch] = useState("");
   const [viewing, setViewing] = useState<ReportItem | null>(null);
 
@@ -77,8 +78,12 @@ export function ReportsAdmin() {
     parseInt(get("tracks.count", String(staticTracks.length)), 10) ||
       staticTracks.length,
   );
-  const dynamicTracks = Array.from({ length: trackCount }, (_, i) => {
-    const id = i + 1;
+  // Hidden sessions are left out (lists, counts, exports) unless «عرض الجلسات
+  // المخفية» is on.
+  const visibility = useTrackVisibility(trackCount);
+  const activeTrack = visibility.isShown(chosenTrack) ? chosenTrack : 0;
+  const allReports = loadedReports.filter((r) => visibility.isShown(r.trackId));
+  const dynamicTracks = visibility.shownIds.map((id) => {
     return {
       id,
       title: get(
@@ -414,9 +419,16 @@ export function ReportsAdmin() {
                 {t.id}
               </span>
               ({count})
+              {visibility.isHidden(t.id) && <HiddenBadge />}
             </button>
           );
         })}
+        <ShowHiddenToggle
+          checked={visibility.showHidden}
+          onChange={visibility.setShowHidden}
+          hiddenCount={visibility.hiddenIds.length}
+          className="mr-auto"
+        />
       </div>
 
       {/* Loading */}
@@ -451,8 +463,9 @@ export function ReportsAdmin() {
                     {trackId}
                   </span>
                   <div>
-                    <h4 className="text-sm font-bold" dir="rtl">
+                    <h4 className="flex items-center gap-2 text-sm font-bold" dir="rtl">
                       {trackTitle}
+                      {visibility.isHidden(trackId) && <HiddenBadge />}
                     </h4>
                     <p className="text-[10px] text-white/70" dir="rtl">
                       {reports.length} تقرير محفوظ

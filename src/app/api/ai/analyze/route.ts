@@ -288,6 +288,8 @@ export async function POST(request: Request) {
     const n = parseInt(count, 10) || 0;
     const blocks: string[] = [];
     for (let t = 1; t <= n; t++) {
+      // Sessions hidden from visitors (a previous conference) are not part of it.
+      if ((await getContent(`track.${t}.hidden`)) === "1") continue;
       const title = (await getContent(`track.${t}.title`)) || `الجلسة ${t}`;
       const rep = reports.find((r) => r.trackId === t)?.content?.trim();
       blocks.push(`### ${title}\n${rep || "(لم يُكتب تقرير هذه الجلسة بعد)"}`);

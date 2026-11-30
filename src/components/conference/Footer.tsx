@@ -14,6 +14,7 @@ import {
 import { conferenceInfo } from "@/lib/conference-info";
 import { WhatsAppModal } from "./WhatsAppModal";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { useHasVisibleTracks } from "./HiddenTracks";
 
 /**
  * Footer — enhanced premium footer with:
@@ -35,6 +36,8 @@ const QUICK_LINKS = [
 
 export function Footer() {
   const { get } = useSiteContentValue();
+  // «المحاور» only while at least one session is visible.
+  const hasTracks = useHasVisibleTracks();
   const { contact } = conferenceInfo;
   const [waPhone, setWaPhone] = useState<string | null>(null);
 
@@ -98,7 +101,7 @@ export function Footer() {
               روابط سريعة
             </h3>
             <ul className="space-y-1.5">
-              {QUICK_LINKS.map((link) => (
+              {QUICK_LINKS.filter((link) => link.id !== "tracks" || hasTracks).map((link) => (
                 <li key={link.id}>
                   <button
                     type="button"

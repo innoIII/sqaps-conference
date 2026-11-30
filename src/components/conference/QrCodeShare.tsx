@@ -14,6 +14,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { useTrackVisibility, ShowHiddenToggle, HiddenBadge } from "./HiddenTracks";
+import { setting } from "@/lib/site-settings";
 
 /**
  * QR Code Share — a premium card that displays a QR code for the /qn
@@ -33,9 +35,12 @@ export function QrCodeShare() {
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [session, setSession] = useState<number>(0); // 0 = all sessions
+  const [chosenSession, setSession] = useState<number>(0); // 0 = all sessions
   const { get } = useSiteContentValue();
   const sessionCount = parseInt(get("tracks.count", "0"), 10) || 0;
+  // Hidden sessions are not offered unless «عرض الجلسات المخفية» is on.
+  const visibility = useTrackVisibility(sessionCount);
+  const session = visibility.isShown(chosenSession) ? chosenSession : 0;
 
   // Read the current origin on mount (client-side only — avoids SSR issues).
   useEffect(() => {
@@ -122,6 +127,21 @@ export function QrCodeShare() {
     setTimeout(() => setRefreshing(false), 500);
   }, []);
 
+  // Audience questions turned off (admin → الإعدادات العامة): no codes to print.
+  if (setting(get, "questionsEnabled") === "0") {
+    return (
+      <div
+        className="flex items-center gap-3 rounded-2xl border border-[#E2E5EC] bg-white p-5 shadow-sm"
+        dir="rtl"
+      >
+        <QrCode className="h-5 w-5 shrink-0 text-[#9CA3AF]" aria-hidden />
+        <p className="text-sm text-[#6B7280]">
+          أسئلة الجمهور متوقفة حالياً، لذا لا تُعرض رموز QR لصفحة الأسئلة. يمكن تفعيلها من «الإعدادات العامة».
+        </p>
+      </div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -143,13 +163,23 @@ export function QrCodeShare() {
           dir="rtl"
         >
           <option value={0}>كل الجلسات (يختار الزائر)</option>
-          {Array.from({ length: sessionCount }, (_, i) => i + 1).map((n) => (
+          {visibility.shownIds.map((n) => (
             <option key={n} value={n}>
-              {get(`track.${n}.title`, `الجلسة ${n}`)}
+              {`${get(`track.${n}.title`, `الجلسة ${n}`)}${visibility.isHidden(n) ? " (مخفية)" : ""}`}
             </option>
           ))}
         </select>
       </div>
+      {visibility.hiddenIds.length > 0 && (
+        <div className="flex items-center gap-2 border-b border-[#E2E5EC] px-5 py-2">
+          <ShowHiddenToggle
+            checked={visibility.showHidden}
+            onChange={visibility.setShowHidden}
+            hiddenCount={visibility.hiddenIds.length}
+          />
+          {visibility.isHidden(session) && <HiddenBadge />}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 p-5 sm:grid-cols-2 sm:p-6">
         {/* QR Code — left side */}

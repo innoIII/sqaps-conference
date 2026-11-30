@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { DEFAULT_TRACK_ID, tracks as staticTracks } from "@/lib/tracks";
+import { DEFAULT_TRACK_ID, tracks as staticTracks, visibleTrackIds } from "@/lib/tracks";
 import { useTrackContent } from "@/hooks/use-track-content";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import type { ContentFile } from "@/types";
@@ -14,7 +14,7 @@ import { QuestionsButton } from "./QuestionsButton";
 import { useSiteContentValue } from "./SiteContentProvider";
 
 export function ConferencePortal() {
-  const [selectedId, setSelectedId] = useState<number>(DEFAULT_TRACK_ID);
+  const [chosenId, setSelectedId] = useState<number>(DEFAULT_TRACK_ID);
   const [previewFile, setPreviewFile] = useState<ContentFile | null>(null);
 
   const { get } = useSiteContentValue();
@@ -23,6 +23,10 @@ export function ConferencePortal() {
     parseInt(get("tracks.count", String(staticTracks.length)), 10) ||
       staticTracks.length,
   );
+  // Hidden sessions (admin → الإعدادات العامة) are left out; when the chosen one
+  // is hidden, the first visible session is shown instead.
+  const visibleIds = visibleTrackIds(get, trackCount);
+  const selectedId = visibleIds.includes(chosenId) ? chosenId : (visibleIds[0] ?? chosenId);
 
   const { track, loading, error, reload } = useTrackContent(selectedId);
 
@@ -45,37 +49,43 @@ export function ConferencePortal() {
   }, []);
 
   useKeyboardShortcuts({
-    onSelectTrack: handleSelect,
+    onSelectTrack: (id) => {
+      if (visibleIds.includes(id)) handleSelect(id);
+    },
     trackCount,
   });
 
   return (
     <div className="flex flex-col gap-10 pb-12 sm:gap-14">
-      {/* Tracks selector */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        id="tracks"
-        className="scroll-mt-20"
-      >
-        <TracksSection selectedId={selectedId} onSelect={handleSelect} />
-      </motion.div>
+      {/* Tracks selector + content panel — none at all when every session is
+          hidden (admin → الإعدادات العامة) */}
+      {visibleIds.length > 0 && (
+        <>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            id="tracks"
+            className="scroll-mt-20"
+          >
+            <TracksSection selectedId={selectedId} onSelect={handleSelect} />
+          </motion.div>
 
-      {/* Content panel */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-      >
-        <ContentCard
-          track={track}
-          loading={loading}
-          error={error}
-          onRetry={reload}
-          onPreview={handlePreview}
-        />
-      </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <ContentCard
+              track={track}
+              loading={loading}
+              error={error}
+              onRetry={reload}
+              onPreview={handlePreview}
+            />
+          </motion.div>
+        </>
+      )}
 
       {/* Preview modal */}
       <MediaModal file={previewFile} onClose={handleClose} />

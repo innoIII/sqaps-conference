@@ -96,28 +96,15 @@ export async function DELETE(
         await db.siteContent.deleteMany({
           where: { key: { startsWith: `track.${newId}.` } },
         });
-        const title = getKey(oldId, "title");
-        const subtitle = getKey(oldId, "subtitle");
-        const icon = getKey(oldId, "icon");
-        if (title !== null) {
+        // title, subtitle, icon, number and hidden (الإعدادات العامة) move
+        // with the session.
+        for (const suffix of ["title", "subtitle", "icon", "number", "hidden"]) {
+          const value = getKey(oldId, suffix);
+          if (value === null) continue;
           await db.siteContent.upsert({
-            where: { key: `track.${newId}.title` },
-            create: { key: `track.${newId}.title`, value: title },
-            update: { value: title },
-          });
-        }
-        if (subtitle !== null) {
-          await db.siteContent.upsert({
-            where: { key: `track.${newId}.subtitle` },
-            create: { key: `track.${newId}.subtitle`, value: subtitle },
-            update: { value: subtitle },
-          });
-        }
-        if (icon !== null) {
-          await db.siteContent.upsert({
-            where: { key: `track.${newId}.icon` },
-            create: { key: `track.${newId}.icon`, value: icon },
-            update: { value: icon },
+            where: { key: `track.${newId}.${suffix}` },
+            create: { key: `track.${newId}.${suffix}`, value },
+            update: { value },
           });
         }
       }

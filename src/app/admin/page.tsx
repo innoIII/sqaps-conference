@@ -35,6 +35,7 @@ import { DashboardStats } from "@/components/conference/DashboardStats";
 import { MapAdmin } from "@/components/conference/MapAdmin";
 import { UsageMeters } from "@/components/conference/UsageMeters";
 import { GeneralSettingsAdmin } from "@/components/conference/settings/GeneralSettingsAdmin";
+import { useTrackVisibility, ShowHiddenToggle, HiddenBadge } from "@/components/conference/HiddenTracks";
 import { fresh } from "@/lib/cache";
 import { useSiteContentValue } from "@/components/conference/SiteContentProvider";
 import type {
@@ -65,7 +66,7 @@ export default function AdminPage() {
       .then((d) => setMapHalls(d.halls ?? []))
       .catch(() => {});
   }, [tab]);
-  const [selectedId, setSelectedId] = useState<number>(1);
+  const [chosenId, setSelectedId] = useState<number>(1);
   const [session, setSession] = useState<TrackSessionInfo>({ trackId: 1 });
   const [papers, setPapers] = useState<ResearchPaper[]>(
     Array.from({ length: 5 }, (_, i) => ({ trackId: 1, slot: i + 1 })),
@@ -94,6 +95,12 @@ export default function AdminPage() {
       sessionId: staticTrack?.sessionId ?? `track-${id}`,
     };
   });
+  // Hidden sessions stay out of the picker unless «عرض الجلسات المخفية» is on;
+  // a hidden selection then falls back to the first listed session.
+  const { shownIds, hiddenIds, showHidden, setShowHidden } = useTrackVisibility(trackCount);
+  const pickerTracks = dynamicTracks.filter((t) => shownIds.includes(t.id));
+  const selectedId =
+    shownIds.length === 0 || shownIds.includes(chosenId) ? chosenId : shownIds[0];
 
   // Use the dynamic track for the currently selected id (so the title/subtitle
   // shown in the session header reflects admin edits, not just the static
@@ -421,11 +428,23 @@ export default function AdminPage() {
 
         {/* Track selector — dynamic, number-only chips (no icons) */}
         <section>
-          <h2 className="mb-3 text-sm font-bold text-[#0B1B3D]" dir="rtl">
-            اختر محورك ({trackCount})
-          </h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2" dir="rtl">
+            <h2 className="text-sm font-bold text-[#0B1B3D]">
+              اختر محورك ({pickerTracks.length})
+            </h2>
+            <ShowHiddenToggle
+              checked={showHidden}
+              onChange={setShowHidden}
+              hiddenCount={hiddenIds.length}
+            />
+          </div>
+          {pickerTracks.length === 0 && (
+            <p className="rounded-xl border border-dashed border-[#E2E5EC] bg-white p-4 text-center text-xs text-[#6B7280]" dir="rtl">
+              كل الجلسات مخفية عن الزوار. فعّل «عرض الجلسات المخفية» لاستعراضها.
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            {dynamicTracks.map((t) => {
+            {pickerTracks.map((t) => {
               const active = t.id === selectedId;
               return (
                 <button
@@ -451,8 +470,9 @@ export default function AdminPage() {
                     {t.id}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] text-[#9CA3AF]">
+                    <span className="flex items-center gap-1 text-[11px] text-[#9CA3AF]">
                       المحور {t.id}
+                      {hiddenIds.includes(t.id) && <HiddenBadge />}
                     </span>
                     <span className="block truncate text-xs font-semibold text-[#0B1B3D]">
                       {t.subtitle || t.title}
