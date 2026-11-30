@@ -1,8 +1,10 @@
 "use client";
 
+import { ImportSettings } from "./ImportSettings";
 import { SessionVisibilitySettings } from "./SessionVisibilitySettings";
 import { LogoSettings } from "./LogoSettings";
 import { DisplaySettings } from "./DisplaySettings";
+import { TextsSettings } from "./TextsSettings";
 import { ContentArchiveSettings } from "./ContentArchiveSettings";
 
 /**
@@ -12,9 +14,11 @@ import { ContentArchiveSettings } from "./ContentArchiveSettings";
 export function GeneralSettingsAdmin() {
   return (
     <div className="space-y-5">
+      <ImportSettings />
       <SessionVisibilitySettings />
       <LogoSettings />
       <DisplaySettings />
+      <TextsSettings />
       <ContentArchiveSettings />
     </div>
   );

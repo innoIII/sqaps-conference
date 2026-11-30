@@ -5,7 +5,7 @@ import { FileText, Eye, Download, User, FileBadge, Inbox, Users } from "lucide-r
 import type { ResearchPaper } from "@/types";
 import { PhoneLink } from "./PhoneLink";
 import { useSiteContentValue } from "./SiteContentProvider";
-import { SETTINGS, setting } from "@/lib/site-settings";
+import { SETTINGS, setting, type SettingName } from "@/lib/site-settings";
 
 interface ResearchPapersTableProps {
   papers: ResearchPaper[];
@@ -103,7 +103,9 @@ export function ResearchPapersTable({
   const count = slots.length;
 
   // File columns shown (and their names), from /admin → «الإعدادات العامة».
-  const label = (name: "paperLabel" | "cvLabel") => setting(get, name).trim() || SETTINGS[name].fallback;
+  const label = (name: SettingName) => setting(get, name).trim() || SETTINGS[name].fallback;
+  // The table's own headings (e.g. «المتحدثون» / «المحور» for a forum).
+  const tableTitle = label("papersTitle");
   const fileColumns = [
     { kind: "paper", show: setting(get, "paperShow") !== "0", label: label("paperLabel"), icon: FileText, url: (p: ResearchPaper) => p.paperUrl },
     { kind: "cv", show: setting(get, "cvShow") !== "0", label: label("cvLabel"), icon: FileBadge, url: (p: ResearchPaper) => p.cvUrl },
@@ -120,7 +122,7 @@ export function ResearchPapersTable({
       >
         <div className="flex items-center gap-2 border-b border-[#E2E5EC] bg-[#F5F6F8] px-4 py-2.5">
           <FileBadge className="h-4 w-4 text-[#D4AF37]" aria-hidden />
-          <h4 className="text-sm font-bold text-[#0B1B3D]" dir="rtl">الأوراق البحثية</h4>
+          <h4 className="text-sm font-bold text-[#0B1B3D]" dir="rtl">{tableTitle}</h4>
         </div>
         <div className="space-y-3 p-5">
           {Array.from({ length: 3 }, (_, i) => (
@@ -142,11 +144,11 @@ export function ResearchPapersTable({
       >
         <div className="flex items-center gap-2 border-b border-[#E2E5EC] bg-[#F5F6F8] px-4 py-2.5">
           <FileBadge className="h-4 w-4 text-[#D4AF37]" aria-hidden />
-          <h4 className="text-sm font-bold text-[#0B1B3D]" dir="rtl">الأوراق البحثية</h4>
+          <h4 className="text-sm font-bold text-[#0B1B3D]" dir="rtl">{tableTitle}</h4>
         </div>
         <div className="flex items-center justify-center gap-2 py-10 text-[#9CA3AF]">
           <Inbox className="h-5 w-5" aria-hidden />
-          <span className="text-sm" dir="rtl">لا توجد أوراق بحثية مسجلة لهذا المحور</span>
+          <span className="text-sm" dir="rtl">لا يوجد محتوى مسجّل لهذا المحور بعد</span>
         </div>
       </motion.div>
     );
@@ -162,9 +164,9 @@ export function ResearchPapersTable({
       {/* Section title */}
       <div className="flex items-center gap-2 border-b border-[#E2E5EC] bg-[#F5F6F8] px-4 py-2.5">
         <FileBadge className="h-4 w-4 text-[#D4AF37]" aria-hidden />
-        <h4 className="text-sm font-bold text-[#0B1B3D]" dir="rtl">الأوراق البحثية</h4>
+        <h4 className="text-sm font-bold text-[#0B1B3D]" dir="rtl">{tableTitle}</h4>
         <span className="ms-auto text-[11px] text-[#9CA3AF]" dir="rtl">
-          {toArabic(count)} {count === 1 ? "ورقة" : "أوراق"}
+          {toArabic(count)} {count === 1 ? label("papersCountOne") : label("papersCountMany")}
         </span>
       </div>
 
@@ -245,7 +247,7 @@ export function ResearchPapersTable({
                 className="sticky right-0 z-10 w-28 border-l border-[#E2E5EC] bg-[#0B1B3D] px-3 py-3 text-xs font-bold text-[#D4AF37]"
                 dir="rtl"
               >
-                عنوان الورقة
+                {label("papersItemTitle")}
               </th>
               {slots.map((p, i) => (
                 <td key={i} className="min-w-[160px] px-3 py-3 align-middle">
@@ -273,7 +275,7 @@ export function ResearchPapersTable({
               >
                 <span className="flex items-center justify-center gap-1">
                   <Users className="h-3.5 w-3.5" aria-hidden />
-                  الباحثون
+                  {label("papersItemPerson")}
                 </span>
               </th>
               {slots.map((p, i) => {

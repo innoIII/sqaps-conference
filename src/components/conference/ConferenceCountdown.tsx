@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { CalendarClock, Hourglass } from "lucide-react";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { conferenceInfo } from "@/lib/conference-info";
-import { setting } from "@/lib/site-settings";
+import { eventNoun, setting } from "@/lib/site-settings";
 
 /**
  * Conference Countdown — animated countdown to the conference start date.
@@ -131,6 +131,7 @@ export function ConferenceCountdown() {
 
   // Can be switched off in admin → الإعدادات العامة.
   if (setting(get, "countdownShow") === "0") return null;
+  const noun = eventNoun(get);
 
   return (
     <section
@@ -168,10 +169,10 @@ export function ConferenceCountdown() {
             >
               <CalendarClock className="h-5 w-5 text-[#D4AF37]" aria-hidden />
               {isLive
-                ? "المؤتمر منعقد الآن"
+                ? `${noun} منعقد الآن`
                 : isPast
-                  ? "انتهى المؤتمر"
-                  : "العد التنازلي لانعقاد المؤتمر"}
+                  ? `انتهى ${noun}`
+                  : `العد التنازلي لانعقاد ${noun}`}
             </h2>
             <p className="mt-1.5 text-xs text-white/70 sm:text-sm" dir="rtl">
               {get("conference.dates", conferenceInfo.dates)} ·{" "}
@@ -234,7 +235,7 @@ export function ConferenceCountdown() {
                 <Hourglass className="relative h-7 w-7 text-[#D4AF37]" aria-hidden />
               </span>
               <p className="text-base font-bold text-[#D4AF37] sm:text-lg" dir="rtl">
-                المؤتمر منعقد الآن
+                {noun} منعقد الآن
               </p>
               <p className="text-xs text-white/70" dir="rtl">
                 نرحب بمشاركتكم في الفعاليات والجلسات العلمية
@@ -246,7 +247,7 @@ export function ConferenceCountdown() {
             <div className="mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border border-[#D4AF37]/30 bg-white/5 px-6 py-8 text-center">
               <Hourglass className="h-10 w-10 text-[#D4AF37]/70" aria-hidden />
               <p className="text-base font-bold text-[#D4AF37]" dir="rtl">
-                انتهى المؤتمر بنجاح
+                انتهى {noun} بنجاح
               </p>
               <p className="text-xs text-white/60" dir="rtl">
                 شكرًا لجميع المشاركين والباحثين والحضور

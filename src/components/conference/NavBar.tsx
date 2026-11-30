@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 import { conferenceInfo } from "@/lib/conference-info";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { usePublicSections } from "./HiddenTracks";
+import { eventNoun } from "@/lib/site-settings";
 
 const NAV_ITEMS = [
   { id: "about", label: "عن المؤتمر" },
@@ -28,9 +29,10 @@ export function NavBar() {
   const { get } = useSiteContentValue();
   // «المحاور» / «البرنامج» only while their sections are shown.
   const sections = usePublicSections();
+  const noun = eventNoun(get);
   const navItems = NAV_ITEMS.filter(
     (item) => (item.id !== "tracks" || sections.tracks) && (item.id !== "schedule" || sections.schedule),
-  );
+  ).map((item) => (item.id === "about" ? { ...item, label: `عن ${noun}` } : item));
 
   // Dynamic brand title — falls back to the static conference title, then
   // to a generic "المؤتمر الدولي الثالث" if neither is available.

@@ -16,6 +16,7 @@ import { WhatsAppModal } from "./WhatsAppModal";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { usePublicSections } from "./HiddenTracks";
 import { useConferenceLogo } from "@/hooks/use-conference-logo";
+import { eventNoun } from "@/lib/site-settings";
 
 /**
  * Footer — enhanced premium footer with:
@@ -114,7 +115,7 @@ export function Footer() {
                     dir="rtl"
                   >
                     <ChevronLeft className="h-3 w-3 text-[#D4AF37] opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
-                    <span className="flex-1">{link.label}</span>
+                    <span className="flex-1">{link.id === "about" ? `عن ${eventNoun(get)}` : link.label}</span>
                   </button>
                 </li>
               ))}

@@ -26,6 +26,17 @@ export const SETTINGS = {
   infoVenueShow: { key: "session.info.venue.show", fallback: "1" },
   infoChairShow: { key: "session.info.chair.show", fallback: "1" },
   infoSecretaryShow: { key: "session.info.secretary.show", fallback: "1" },
+  /** What the event is called in fixed headings: «عن المؤتمر», «محاور المؤتمر»… */
+  eventNoun: { key: "site.event.noun", fallback: "المؤتمر" },
+  /** Registration button in the hero; shown only when the URL is an https link. */
+  registerUrl: { key: "site.register.url", fallback: "" },
+  registerLabel: { key: "site.register.label", fallback: "التسجيل" },
+  /** Headings of each session's papers table (e.g. «المتحدثون», «المحور»). */
+  papersTitle: { key: "papers.table.title", fallback: "الأوراق البحثية" },
+  papersItemTitle: { key: "papers.table.itemTitle", fallback: "عنوان الورقة" },
+  papersItemPerson: { key: "papers.table.itemPerson", fallback: "الباحثون" },
+  papersCountOne: { key: "papers.table.countOne", fallback: "ورقة" },
+  papersCountMany: { key: "papers.table.countMany", fallback: "أوراق" },
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;
@@ -37,6 +48,22 @@ export const SETTING_KEYS: string[] = Object.values(SETTINGS).map((s) => s.key);
 export function setting(get: (key: string, fallback: string) => string, name: SettingName): string {
   const s = SETTINGS[name];
   return get(s.key, s.fallback);
+}
+
+/** A text setting, falling back to its default when left empty. */
+export function label(get: (key: string, fallback: string) => string, name: SettingName): string {
+  return setting(get, name).trim() || SETTINGS[name].fallback;
+}
+
+/** The event's name in fixed headings: «المؤتمر» by default, e.g. «الملتقى». */
+export function eventNoun(get: (key: string, fallback: string) => string): string {
+  return label(get, "eventNoun");
+}
+
+/** The registration link, only when it is a plain https URL (never javascript: and the like). */
+export function registerUrl(get: (key: string, fallback: string) => string): string | null {
+  const url = setting(get, "registerUrl").trim();
+  return /^https:\/\/[^\s"'<>]+$/i.test(url) ? url : null;
 }
 
 /** Settings row holding the uploaded conference logo: JSON { mime, data (base64), updatedAt }. */

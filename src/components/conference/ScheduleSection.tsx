@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { schedule, type ScheduleDay } from "@/lib/conference-info";
 import { getTrackById, isTrackHidden } from "@/lib/tracks";
-import { setting } from "@/lib/site-settings";
+import { eventNoun, setting } from "@/lib/site-settings";
 import { SectionHeading } from "./SectionHeading";
 import { useSiteContentValue } from "./SiteContentProvider";
 
@@ -117,9 +117,11 @@ export function ScheduleSection() {
     >
       <SectionHeading
         icon={CalendarRange}
-        title="برنامج المؤتمر"
-        subtitle="الجلسات والفعاليات على مدار يومين"
-        badge="يومان"
+        title={`برنامج ${eventNoun(get)}`}
+        subtitle={`الجلسات والفعاليات على مدار ${
+          days.length === 1 ? "يوم واحد" : days.length === 2 ? "يومين" : `${days.length} أيام`
+        }`}
+        badge={days.length === 1 ? "يوم واحد" : days.length === 2 ? "يومان" : `${days.length} أيام`}
       />
 
       <div

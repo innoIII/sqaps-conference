@@ -14,6 +14,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { conferenceInfo } from "@/lib/conference-info";
+import { eventNoun } from "@/lib/site-settings";
 import { WhatsAppModal } from "./WhatsAppModal";
 import { useSiteContentValue } from "./SiteContentProvider";
 
@@ -26,6 +27,7 @@ export function AboutSection() {
   const { get } = useSiteContentValue();
   const [waPhone, setWaPhone] = useState<string | null>(null);
   const { contact } = conferenceInfo;
+  const noun = eventNoun(get);
   const facts = [
     { icon: CalendarDays, label: "تاريخ الانعقاد", value: get("conference.dates", conferenceInfo.dates) },
     { icon: Clock, label: "المدة", value: get("conference.duration", conferenceInfo.duration) },
@@ -55,24 +57,30 @@ export function AboutSection() {
                 id="about-heading"
                 className="text-xl font-bold text-[#0B1B3D] sm:text-2xl"
               >
-                عن المؤتمر
+                عن {noun}
               </h2>
               <p className="text-xs text-[#6B7280] sm:text-sm">
-                رؤية المؤتمر وأهدافه ومحاوره
+                رؤية {noun} وأهدافه ومحاوره
               </p>
             </div>
           </div>
 
+          {/* Line breaks inside a paragraph are kept (e.g. a numbered list of
+              objectives); an emptied paragraph is left out. */}
           <div className="space-y-4">
-            {conferenceInfo.about.map((para, i) => (
-              <p
-                key={i}
-                className="text-sm leading-[2] text-[#374151] sm:text-base sm:leading-[2]"
-                dir="rtl"
-              >
-                {get(`conference.about.${i}`, para)}
-              </p>
-            ))}
+            {conferenceInfo.about.map((para, i) => {
+              const text = get(`conference.about.${i}`, para).trim();
+              if (!text) return null;
+              return (
+                <p
+                  key={i}
+                  className="whitespace-pre-line text-sm leading-[2] text-[#374151] sm:text-base sm:leading-[2]"
+                  dir="rtl"
+                >
+                  {text}
+                </p>
+              );
+            })}
           </div>
 
           {/* Pull quote */}
@@ -107,7 +115,7 @@ export function AboutSection() {
                 تفاصيل الانعقاد
               </h3>
               <p className="text-xs text-white/70" dir="rtl">
-                معلومات المؤتمر الأساسية
+                معلومات {noun} الأساسية
               </p>
             </div>
             <ul className="divide-y divide-[#E2E5EC]">

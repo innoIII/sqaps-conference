@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { FileText, Globe, Users, CalendarDays } from "lucide-react";
 import { conferenceInfo } from "@/lib/conference-info";
-import { setting } from "@/lib/site-settings";
+import { eventNoun, setting } from "@/lib/site-settings";
 import { useSiteContentValue } from "./SiteContentProvider";
 
 /** Icons for each stat index (defaults to FileText if no match). */
@@ -83,7 +83,7 @@ export function StatsStrip() {
 
   return (
     <section
-      aria-label="إحصائيات المؤتمر"
+      aria-label={`إحصائيات ${eventNoun(get)}`}
       className="relative z-10 mx-auto -mt-10 w-full max-w-6xl px-4 sm:-mt-14 sm:px-6"
     >
       <motion.div

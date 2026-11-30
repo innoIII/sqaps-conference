@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CalendarDays, MapPin, Clock } from "lucide-react";
+import { CalendarDays, MapPin, Clock, UserPlus } from "lucide-react";
 import { conferenceInfo } from "@/lib/conference-info";
+import { label, registerUrl } from "@/lib/site-settings";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { useConferenceLogo } from "@/hooks/use-conference-logo";
 
@@ -22,6 +23,7 @@ export function Header() {
     { icon: Clock, label: get("conference.duration", conferenceInfo.duration) },
     { icon: MapPin, label: get("conference.city", conferenceInfo.city) },
   ];
+  const register = registerUrl(get);
 
   return (
     <header className="relative overflow-hidden bg-gradient-to-br from-[#0B1B3D] via-[#071330] to-[#040A1F] text-white">
@@ -208,6 +210,21 @@ export function Header() {
             </div>
           ))}
         </div>
+
+        {/* Registration (admin → الإعدادات العامة), only with an https link */}
+        {register && (
+          <a
+            href={register}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hero-rise mt-7 inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-bold text-[#0B1B3D] shadow-lg shadow-[#D4AF37]/20 transition hover:bg-[#E6C869] sm:text-base"
+            style={{ animationDelay: "620ms" }}
+            dir="rtl"
+          >
+            <UserPlus className="h-4 w-4" aria-hidden />
+            {label(get, "registerLabel")}
+          </a>
+        )}
       </div>
     </header>
   );

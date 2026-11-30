@@ -4,6 +4,7 @@ import { Layers3 } from "lucide-react";
 import { TrackList } from "./TrackList";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { tracks as staticTracks, visibleTrackIds } from "@/lib/tracks";
+import { eventNoun } from "@/lib/site-settings";
 
 interface TracksSectionProps {
   selectedId: number;
@@ -42,7 +43,7 @@ export function TracksSection({ selectedId, onSelect }: TracksSectionProps) {
               id="tracks-heading"
               className="text-lg font-bold text-[#0B1B3D] sm:text-xl"
             >
-              محاور المؤتمر
+              محاور {eventNoun(get)}
             </h2>
             <p className="text-xs text-[#6B7280] sm:text-sm">
               اختر أحد المحاور لاستعراض ملفاته وأوراقه العلمية
