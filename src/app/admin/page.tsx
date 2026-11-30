@@ -161,6 +161,14 @@ export default function AdminPage() {
     if (prevSelectedIdRef.current !== selectedId) {
       // We're switching tracks — save the PREVIOUS track's data first.
       const prevId = prevSelectedIdRef.current;
+      prevSelectedIdRef.current = selectedId;
+      // Clear any pending auto-save timer.
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      // Only when the state really holds that track's data: the selection also
+      // changes by itself when sessions are hidden (الإعدادات العامة, import)
+      // while another session's data is loaded, and that data must not be
+      // written into a different session.
+      if (session.trackId !== prevId) return;
       // Use the current state (which still has the previous track's data).
       fetch(`/api/sessions/${prevId}`, {
         method: "PUT",
@@ -173,9 +181,6 @@ export default function AdminPage() {
       }).catch(() => {
         // Silent — best-effort save before switch.
       });
-      prevSelectedIdRef.current = selectedId;
-      // Clear any pending auto-save timer.
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     }
   }, [selectedId, session, papers, deletedPaperSlots]);
 
@@ -183,7 +188,9 @@ export default function AdminPage() {
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (loading) return;
+    // Not while loading, nor while the state still holds another session's data
+    // (the selection moved because sessions were hidden; it reloads on the session tab).
+    if (loading || session.trackId !== selectedId) return;
 
     // Clear existing timer
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
