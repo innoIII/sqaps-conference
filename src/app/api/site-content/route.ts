@@ -50,7 +50,7 @@ export async function PUT(request: Request) {
       const isDynamicSchedule =
         /^schedule\.day\d+\.(label|date|count|session\.\d+\.(time|title|speaker|type|trackId))$/.test(key);
       const isDynamicTrack =
-        /^track\.\d+\.(title|subtitle|icon|hidden)$/.test(key) || key === "tracks.count";
+        /^track\.\d+\.(title|subtitle|icon|number|hidden)$/.test(key) || key === "tracks.count";
       const isSetting = SETTING_KEYS.includes(key);
       if (isKnown || isDynamicSchedule || isDynamicTrack || isSetting) {
         entries[key] = value;

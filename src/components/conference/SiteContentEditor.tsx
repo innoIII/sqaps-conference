@@ -24,7 +24,8 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import { CONTENT_DEFAULTS } from "@/lib/site-content-server";
-import { tracks } from "@/lib/tracks";
+import { tracks, isTrackHidden } from "@/lib/tracks";
+import { HiddenBadge } from "./HiddenTracks";
 import { conferenceInfo, schedule } from "@/lib/conference-info";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { fresh } from "@/lib/cache";
@@ -167,25 +168,36 @@ export function SiteContentEditor() {
         tracks.length;
       const newId = currentCount + 1;
 
-      // Update local editor state.
-      setValues((prev) => ({
-        ...prev,
+      // The new track's chip number continues from the VISIBLE tracks only, so
+      // the hidden sessions of a previous conference don't push it to «10».
+      const read = (key: string, fallback: string) => values[key] ?? globalContent?.[key] ?? fallback;
+      const highest = Array.from({ length: currentCount }, (_, i) => i + 1)
+        .filter((id) => !isTrackHidden(read, id))
+        .map((id) => parseInt(read(`track.${id}.number`, id === 1 ? "" : String(id - 1)), 10))
+        .filter((n) => Number.isFinite(n))
+        .reduce((max, n) => Math.max(max, n), 0);
+      const added = {
         "tracks.count": String(newId),
         [`track.${newId}.title`]: `الجلسة ${newId}`,
         [`track.${newId}.subtitle`]: "",
-      }));
+        [`track.${newId}.number`]: String(highest + 1),
+      };
+
+      // Update local editor state.
+      setValues((prev) => ({ ...prev, ...added }));
 
       // Fire the server request to persist (no-op locally without DB).
       const res = await fetch("/api/admin/tracks", { method: "POST" });
       if (!res.ok) throw new Error("add failed");
+      await fetch("/api/site-content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [`track.${newId}.number`]: added[`track.${newId}.number`] }),
+      });
 
       // Optimistically merge into the global context so ALL pages (admin
       // session tab, public site, /qn) see the new track IMMEDIATELY.
-      setManyGlobal({
-        "tracks.count": String(newId),
-        [`track.${newId}.title`]: `الجلسة ${newId}`,
-        [`track.${newId}.subtitle`]: "",
-      });
+      setManyGlobal(added);
     } catch {
       setError("تعذر إضافة المحور — تأكد من اتصال قاعدة البيانات");
     } finally {
@@ -433,8 +445,11 @@ export function SiteContentEditor() {
                   className="sm:col-span-2 rounded-xl border border-[#E2E5EC] bg-white p-4"
                 >
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0B1B3D] text-xs font-bold text-[#D4AF37]">
-                      {id}
+                    <span className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0B1B3D] text-xs font-bold text-[#D4AF37]">
+                        {id}
+                      </span>
+                      {get(`track.${id}.hidden`) === "1" && <HiddenBadge />}
                     </span>
                     <button
                       type="button"
