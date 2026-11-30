@@ -96,3 +96,17 @@ export function trackNumber(get: (key: string, fallback: string) => string, id: 
   const raw = get(`track.${id}.number`, id === 1 ? "" : String(id - 1)).trim();
   return /^\d$/.test(raw) ? raw.padStart(2, "0") : raw;
 }
+
+/**
+ * Whether a session is hidden from the public site (content key
+ * `track.N.hidden` = "1", set in /admin → الإعدادات العامة). Hidden sessions
+ * keep all their data; they are only left out of what visitors see.
+ */
+export function isTrackHidden(get: (key: string, fallback: string) => string, id: number): boolean {
+  return get(`track.${id}.hidden`, "") === "1";
+}
+
+/** Session ids 1..count that are not hidden. */
+export function visibleTrackIds(get: (key: string, fallback: string) => string, count: number): number[] {
+  return Array.from({ length: count }, (_, i) => i + 1).filter((id) => !isTrackHidden(get, id));
+}

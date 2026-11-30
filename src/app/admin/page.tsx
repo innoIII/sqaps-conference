@@ -20,6 +20,7 @@ import {
   Inbox,
   Trash2,
   MapPin,
+  SlidersHorizontal,
 } from "lucide-react";
 import { tracks, getTrackById } from "@/lib/tracks";
 import { SiteContentEditor } from "@/components/conference/SiteContentEditor";
@@ -33,6 +34,7 @@ import { BackupPanel } from "@/components/conference/BackupPanel";
 import { DashboardStats } from "@/components/conference/DashboardStats";
 import { MapAdmin } from "@/components/conference/MapAdmin";
 import { UsageMeters } from "@/components/conference/UsageMeters";
+import { GeneralSettingsAdmin } from "@/components/conference/settings/GeneralSettingsAdmin";
 import { fresh } from "@/lib/cache";
 import { useSiteContentValue } from "@/components/conference/SiteContentProvider";
 import type {
@@ -53,7 +55,7 @@ import type {
  * access it directly at /admin. Add authentication in a future iteration.
  */
 export default function AdminPage() {
-  const [tab, setTab] = useState<"session" | "content" | "questions" | "reports" | "evaluations" | "map" | "share">("session");
+  const [tab, setTab] = useState<"session" | "content" | "questions" | "reports" | "evaluations" | "map" | "share" | "settings">("session");
   // Halls defined on the /map page (for the per-session hall picker).
   const [mapHalls, setMapHalls] = useState<{ id: string; ar: string; placed: boolean }[]>([]);
   useEffect(() => {
@@ -369,9 +371,25 @@ export default function AdminPage() {
             <QrCodeIcon className="h-4 w-4" aria-hidden />
             مشاركة / QR
           </button>
+          <button
+            type="button"
+            onClick={() => setTab("settings")}
+            className={[
+              "inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-bold transition",
+              tab === "settings"
+                ? "border-[#D4AF37] bg-[#0B1B3D] text-white shadow-sm"
+                : "border-[#E2E5EC] bg-white text-[#0B1B3D] hover:border-[#D4AF37]/40",
+            ].join(" ")}
+            dir="rtl"
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden />
+            الإعدادات العامة
+          </button>
         </div>
 
-        {tab === "content" ? (
+        {tab === "settings" ? (
+          <GeneralSettingsAdmin />
+        ) : tab === "content" ? (
           <SiteContentEditor />
         ) : tab === "questions" ? (
           <QuestionsAdmin />

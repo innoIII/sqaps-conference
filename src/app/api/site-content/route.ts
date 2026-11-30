@@ -7,6 +7,7 @@ import {
 import type { ApiErrorPayload, ApiSuccessResponse } from "@/types";
 import { isAdminAuthorized, adminChallenge } from "@/lib/admin-auth";
 import { PUBLIC_CACHE } from "@/lib/cache";
+import { SETTING_KEYS } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +50,9 @@ export async function PUT(request: Request) {
       const isDynamicSchedule =
         /^schedule\.day\d+\.(label|date|count|session\.\d+\.(time|title|speaker|type|trackId))$/.test(key);
       const isDynamicTrack =
-        /^track\.\d+\.(title|subtitle|icon)$/.test(key) || key === "tracks.count";
-      if (isKnown || isDynamicSchedule || isDynamicTrack) {
+        /^track\.\d+\.(title|subtitle|icon|hidden)$/.test(key) || key === "tracks.count";
+      const isSetting = SETTING_KEYS.includes(key);
+      if (isKnown || isDynamicSchedule || isDynamicTrack || isSetting) {
         entries[key] = value;
       }
     }
