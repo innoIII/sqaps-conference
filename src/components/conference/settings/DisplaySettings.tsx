@@ -3,12 +3,14 @@
 import { useState } from "react";
 import {
   AlertCircle,
+  BarChart3,
   CalendarRange,
   Check,
   FileBadge,
   FileText,
   Hourglass,
   Layers3,
+  LayoutList,
   Loader2,
   MessageSquareText,
   Save,
@@ -26,14 +28,28 @@ interface Draft {
   tracksShow: boolean;
   programShow: boolean;
   countdownShow: boolean;
+  statsShow: boolean;
+  infoTimeShow: boolean;
+  infoVenueShow: boolean;
+  infoChairShow: boolean;
+  infoSecretaryShow: boolean;
 }
+
+/** The info boxes above each session's papers, in the order they appear. */
+const INFO_CELLS = [
+  { name: "infoTimeShow", title: "التوقيت" },
+  { name: "infoVenueShow", title: "المكان" },
+  { name: "infoChairShow", title: "إدارة الجلسة (رئيس الجلسة)" },
+  { name: "infoSecretaryShow", title: "مقرر الجلسة" },
+] as const;
 
 const MAX_LABEL = 40;
 
 /**
  * The file columns of the sessions' papers table (paper, CV: shown or not, and
  * their names — e.g. «العرض التقديمي»), the home-page sections («المحاور»,
- * program, countdown) and audience questions on/off (the floating button, the
+ * program, countdown, numbers strip), the session info boxes, and audience
+ * questions on/off (the floating button, the
  * /qn form and the questions API). One «حفظ» writes all.
  */
 export function DisplaySettings() {
@@ -52,6 +68,11 @@ export function DisplaySettings() {
     tracksShow: setting(get, "tracksShow") !== "0",
     programShow: setting(get, "programShow") !== "0",
     countdownShow: setting(get, "countdownShow") !== "0",
+    statsShow: setting(get, "statsShow") !== "0",
+    infoTimeShow: setting(get, "infoTimeShow") !== "0",
+    infoVenueShow: setting(get, "infoVenueShow") !== "0",
+    infoChairShow: setting(get, "infoChairShow") !== "0",
+    infoSecretaryShow: setting(get, "infoSecretaryShow") !== "0",
   };
   const form = draft ?? saved;
   const edit = (patch: Partial<Draft>) => {
@@ -81,6 +102,8 @@ export function DisplaySettings() {
       [SETTINGS.tracksShow.key]: form.tracksShow ? "1" : "0",
       [SETTINGS.programShow.key]: form.programShow ? "1" : "0",
       [SETTINGS.countdownShow.key]: form.countdownShow ? "1" : "0",
+      [SETTINGS.statsShow.key]: form.statsShow ? "1" : "0",
+      ...Object.fromEntries(INFO_CELLS.map((c) => [SETTINGS[c.name].key, form[c.name] ? "1" : "0"])),
     };
     setSaving(true);
     setMessage(null);
@@ -169,7 +192,7 @@ export function DisplaySettings() {
         </div>
 
         {/* Home-page sections */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {[
             {
               id: "tracks",
@@ -195,6 +218,14 @@ export function DisplaySettings() {
               set: (v: boolean) => edit({ countdownShow: v }),
               note: "بطاقة العد التنازلي («منعقد الآن» و«انتهى المؤتمر») في الصفحة الرئيسية.",
             },
+            {
+              id: "stats",
+              icon: BarChart3,
+              title: "شريط الأرقام",
+              checked: form.statsShow,
+              set: (v: boolean) => edit({ statsShow: v }),
+              note: "الأرقام أعلى الصفحة الرئيسية: الأوراق البحثية، الدول المشاركة، المشاركون، الأيام.",
+            },
           ].map((s) => (
             <div key={s.id} className="rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] p-4">
               <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#0B1B3D]">
@@ -211,6 +242,29 @@ export function DisplaySettings() {
               <p className="mt-1 text-[11px] text-[#6B7280]">{s.note}</p>
             </div>
           ))}
+        </div>
+
+        {/* Session info boxes */}
+        <div className="rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] p-4">
+          <p className="flex items-center gap-2 text-sm font-bold text-[#0B1B3D]">
+            <LayoutList className="h-4 w-4 text-[#D4AF37]" aria-hidden />
+            بيانات الجلسة أعلى جدول الأوراق
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+            {INFO_CELLS.map((c) => (
+              <label key={c.name} className="flex cursor-pointer items-center gap-2 text-sm text-[#0B1B3D]">
+                <input
+                  type="checkbox"
+                  checked={form[c.name]}
+                  onChange={(e) => edit({ [c.name]: e.target.checked })}
+                  disabled={loading}
+                  className="h-4 w-4 accent-[#0B1B3D]"
+                />
+                {c.title}
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-[#6B7280]">البيانات نفسها تبقى محفوظة في «بيانات الجلسة»، وتظهر في التقارير كالمعتاد.</p>
         </div>
 
         {/* Audience questions */}

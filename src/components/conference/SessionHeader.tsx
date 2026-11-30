@@ -3,7 +3,9 @@
 import { motion } from "framer-motion";
 import { Clock, MapPin, UserCog, UserCheck } from "lucide-react";
 import type { TrackSessionInfo } from "@/types";
+import { setting } from "@/lib/site-settings";
 import { PhoneLink } from "./PhoneLink";
+import { useSiteContentValue } from "./SiteContentProvider";
 
 interface SessionHeaderProps {
   session: TrackSessionInfo | null;
@@ -72,40 +74,63 @@ function InfoCell({
  * inside the track content card, above the research-papers table.
  */
 export function SessionHeader({ session, loading }: SessionHeaderProps) {
+  const { get } = useSiteContentValue();
+  // Each cell can be switched off in admin → الإعدادات العامة.
+  const shown = {
+    time: setting(get, "infoTimeShow") !== "0",
+    venue: setting(get, "infoVenueShow") !== "0",
+    chair: setting(get, "infoChairShow") !== "0",
+    secretary: setting(get, "infoSecretaryShow") !== "0",
+  };
+  const count = Object.values(shown).filter(Boolean).length;
+  if (count === 0) return null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      className={[
+        "grid grid-cols-1 gap-3",
+        count >= 2 ? "sm:grid-cols-2" : "",
+        count === 3 ? "lg:grid-cols-3" : count === 4 ? "lg:grid-cols-4" : "",
+      ].join(" ")}
     >
-      <InfoCell
-        icon={Clock}
-        label="التوقيت"
-        value={session?.time}
-        loading={loading}
-      />
-      <InfoCell
-        icon={MapPin}
-        label="المكان"
-        value={session?.venue}
-        mapHref={session?.mapHall ? `/map?session=${session.trackId}` : undefined}
-        loading={loading}
-      />
-      <InfoCell
-        icon={UserCheck}
-        label="إدارة الجلسة"
-        value={session?.chair}
-        phone={session?.chairPhone}
-        loading={loading}
-      />
-      <InfoCell
-        icon={UserCog}
-        label="مقرر الجلسة"
-        value={session?.secretary}
-        phone={session?.secretaryPhone}
-        loading={loading}
-      />
+      {shown.time && (
+        <InfoCell
+          icon={Clock}
+          label="التوقيت"
+          value={session?.time}
+          loading={loading}
+        />
+      )}
+      {shown.venue && (
+        <InfoCell
+          icon={MapPin}
+          label="المكان"
+          value={session?.venue}
+          mapHref={session?.mapHall ? `/map?session=${session.trackId}` : undefined}
+          loading={loading}
+        />
+      )}
+      {shown.chair && (
+        <InfoCell
+          icon={UserCheck}
+          label="إدارة الجلسة"
+          value={session?.chair}
+          phone={session?.chairPhone}
+          loading={loading}
+        />
+      )}
+      {shown.secretary && (
+        <InfoCell
+          icon={UserCog}
+          label="مقرر الجلسة"
+          value={session?.secretary}
+          phone={session?.secretaryPhone}
+          loading={loading}
+        />
+      )}
     </motion.div>
   );
 }

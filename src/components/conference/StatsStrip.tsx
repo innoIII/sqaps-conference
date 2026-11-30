@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { FileText, Globe, Users, CalendarDays } from "lucide-react";
 import { conferenceInfo } from "@/lib/conference-info";
+import { setting } from "@/lib/site-settings";
 import { useSiteContentValue } from "./SiteContentProvider";
 
 /** Icons for each stat index (defaults to FileText if no match). */
@@ -76,6 +77,9 @@ function CountUpValue({
  */
 export function StatsStrip() {
   const { get } = useSiteContentValue();
+
+  // Can be switched off in admin → الإعدادات العامة.
+  if (setting(get, "statsShow") === "0") return null;
 
   return (
     <section

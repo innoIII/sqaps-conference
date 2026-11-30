@@ -19,6 +19,13 @@ export const SETTINGS = {
   tracksShow: { key: "site.tracks.show", fallback: "1" },
   programShow: { key: "site.program.show", fallback: "1" },
   countdownShow: { key: "site.countdown.show", fallback: "1" },
+  /** The numbers strip under the hero (papers, countries, participants, days). */
+  statsShow: { key: "site.stats.show", fallback: "1" },
+  /** The info boxes above each session's papers. */
+  infoTimeShow: { key: "session.info.time.show", fallback: "1" },
+  infoVenueShow: { key: "session.info.venue.show", fallback: "1" },
+  infoChairShow: { key: "session.info.chair.show", fallback: "1" },
+  infoSecretaryShow: { key: "session.info.secretary.show", fallback: "1" },
 } as const;
 
 export type SettingName = keyof typeof SETTINGS;
