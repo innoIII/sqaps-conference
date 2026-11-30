@@ -13,7 +13,7 @@ import {
   DoorOpen,
 } from "lucide-react";
 import { schedule, type ScheduleDay } from "@/lib/conference-info";
-import { getTrackById, isTrackHidden } from "@/lib/tracks";
+import { getTrackById, isTrackHidden, trackNumber } from "@/lib/tracks";
 import { eventNoun, setting } from "@/lib/site-settings";
 import { SectionHeading } from "./SectionHeading";
 import { useSiteContentValue } from "./SiteContentProvider";
@@ -231,15 +231,16 @@ export function ScheduleSection() {
                           {session.speaker}
                         </p>
                       )}
-                      {track && (
+                      {/* Chip with the session's displayed number (not its internal id) */}
+                      {track && trackNumber(get, track.id) && (
                         <span
                           className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#F4ECD0] px-2.5 py-1 text-[11px] font-bold text-[#0B1B3D] transition-colors hover:bg-[#D4AF37]"
                           dir="rtl"
                         >
-                          <span className="flex h-4 w-4 items-center justify-center rounded bg-[#0B1B3D] text-[9px] font-extrabold text-[#D4AF37]">
-                            {track.id}
+                          <span className="flex h-4 min-w-4 items-center justify-center rounded bg-[#0B1B3D] px-0.5 text-[9px] font-extrabold text-[#D4AF37]">
+                            {trackNumber(get, track.id)}
                           </span>
-                          {`الجلسة ${track.id}`}
+                          المحور {trackNumber(get, track.id)}
                         </span>
                       )}
                     </div>

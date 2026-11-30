@@ -19,6 +19,7 @@ import {
 import type { ReportRole, ResearchPaper, TrackSessionInfo } from "@/types";
 import { printReport, downloadWord, type ExportDoc } from "@/lib/report-export";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { label } from "@/lib/site-settings";
 import { AiAgentChat } from "./AiAgentChat";
 import { getPin, setPin, clearPin, pinHeaders, PIN_EVENT } from "@/lib/report-pin-client";
 
@@ -71,6 +72,8 @@ export function SessionReportEditor({
   const [loadedKey, setLoadedKey] = useState("");
   const [draft, setDraft] = useState<{ content: string; at: number } | null>(null);
   const { get } = useSiteContentValue();
+  // What one table row is called: «الورقة» at a conference, «المحور» at a forum.
+  const itemLabel = ((v) => (v === "عنوان الورقة" ? "الورقة" : v))(label(get, "papersItemTitle"));
   // selectedPaperSlot: 0 = general report, 1-5 = specific paper report.
   // This is used BOTH for the report editor (which paper's report to load/save)
   // AND for the AI generate (which paper to analyze).
@@ -217,7 +220,7 @@ export function SessionReportEditor({
     const paper = papers.find((p) => p.slot === selectedPaperSlot);
     return {
       title: role === "secretary" ? "محضر الجلسة" : "تقرير رئيس الجلسة",
-      subtitle: paper ? `${trackTitle} — الورقة ${paper.slot}: ${paper.title ?? ""}` : trackTitle,
+      subtitle: paper ? `${trackTitle} — ${itemLabel} ${paper.slot}: ${paper.title ?? ""}` : trackTitle,
       conference: get("conference.title", "المؤتمر العلمي الدولي الثالث"),
       meta: [
         ["الموعد", sessionInfo?.time ?? ""],
@@ -340,7 +343,7 @@ export function SessionReportEditor({
                 dir="rtl"
               >
                 <FileText className="h-4 w-4 text-[#D4AF37]" />
-                {selectedPaperSlot > 0 ? "تقرير الورقة المحددة" : "التقرير العام للمحور"}
+                {selectedPaperSlot > 0 ? `تقرير ${itemLabel} ${selectedPaperSlot}` : "التقرير العام للمحور"}
               </label>
               <select
                 value={selectedPaperSlot}
@@ -361,7 +364,7 @@ export function SessionReportEditor({
                       : rawTitle;
                   return (
                     <option key={p.slot} value={p.slot}>
-                      تقرير الورقة {p.slot}: {shortTitle}
+                      تقرير {itemLabel} {p.slot}: {shortTitle}
                     </option>
                   );
                 })}
