@@ -167,16 +167,16 @@ export function dossierToText(d: PaperDossier, depth: "card" | "full", maxChars 
   const head = [
     `الورقة رقم ${d.slot}: ${d.title || "بدون عنوان"}`,
     d.researchers ? `الباحث/الباحثون: ${d.researchers}` : "",
-    d.abstractOnly ? "(المتاح: صفحة الملخص في كتيب المؤتمر فقط — النص الكامل غير مرفوع بعد)" : "",
+    d.abstractOnly ? "(المتاح: صفحة الملخص في كتيب {{NOUN}} فقط — النص الكامل غير مرفوع بعد)" : "",
   ].filter(Boolean);
 
   const parts: string[] = [head.join("\n")];
   if (d.card) parts.push(`=== بطاقة التحليل ===\n${cardToText(d.card)}`);
   if (depth === "full") {
     if (d.paperText) parts.push(`=== النص الكامل للورقة ===\n${d.paperText.slice(0, maxChars)}`);
-    if (d.cvText) parts.push(`=== صفحة الباحث والملخص (كتيب المؤتمر) ===\n${d.cvText.slice(0, 6000)}`);
+    if (d.cvText) parts.push(`=== صفحة الباحث والملخص (كتيب {{NOUN}}) ===\n${d.cvText.slice(0, 6000)}`);
   } else if (!d.card && d.cvText) {
-    parts.push(`=== صفحة الباحث والملخص (كتيب المؤتمر) ===\n${d.cvText.slice(0, 4000)}`);
+    parts.push(`=== صفحة الباحث والملخص (كتيب {{NOUN}}) ===\n${d.cvText.slice(0, 4000)}`);
   }
   return parts.join("\n\n");
 }

@@ -3,6 +3,7 @@ import { getTrackById } from "@/lib/tracks";
 import { getTrackSession } from "@/lib/track-session-server";
 import { getContent } from "@/lib/site-content-server";
 import { generateCompletion } from "@/lib/ai";
+import { getEventContext, withEvent } from "@/lib/event-context";
 import type { ApiErrorPayload } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -66,8 +67,8 @@ export async function POST(request: Request) {
 
   // ── Build context-aware system prompt ──
   const contextParts: string[] = [
-    "أنت مساعد ذكي خبير في العلوم الشرطية، تعمل في المؤتمر العلمي الدولي الثالث",
-    "«الجرائم العابرة للحدود» — أكاديمية السلطان قابوس لعلوم الشرطة.",
+    "أنت مساعد ذكي خبير، تعمل في «{{EVENT}}» الذي تنظمه {{HOST}}،",
+    "وعملك محصور في هذا {{NOUN}} وموضوعه «{{THEME}}».",
     "",
     `المحور المختار: ${trackTitle}`,
     `موضوع المحور: ${trackSubtitle}`,
@@ -136,7 +137,8 @@ export async function POST(request: Request) {
   // ── Generate via the centralized AI layer ──
   try {
     const result = await generateCompletion({
-      system: systemPrompt,
+      // The prompts name the current event (and only it) — see withEvent().
+      system: withEvent(systemPrompt, await getEventContext()),
       user: question,
       maxTokens: 150,
       temperature: 0.4,

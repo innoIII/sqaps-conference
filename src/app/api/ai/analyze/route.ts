@@ -24,6 +24,7 @@ import {
   type RubricKey,
 } from "@/lib/ai-prompts";
 import type { ApiErrorPayload } from "@/types";
+import { getEventContext, withEvent } from "@/lib/event-context";
 import { checkReportAccess } from "@/lib/report-pin";
 import { isAdminAuthorized } from "@/lib/admin-auth";
 
@@ -101,7 +102,7 @@ function renderCardSummary(d: PaperDossier, card: PaperCard): string {
   return [
     `ملخص الورقة ${d.slot}: ${d.title}`,
     d.researchers ? `الباحث: ${d.researchers}` : "",
-    card.source === "abstract" ? "ملاحظة: التحليل مبني على صفحة الملخص في كتيب المؤتمر، وسيُحدَّث عند رفع النص الكامل." : "",
+    card.source === "abstract" ? "ملاحظة: التحليل مبني على صفحة الملخص في الكتيب، وسيُحدَّث عند رفع النص الكامل." : "",
     "",
     "أولاً: الملخص",
     card.summary,
@@ -178,9 +179,11 @@ function renderEvaluation(d: PaperDossier, ev: Evaluation): string {
 // ── AI helpers ─────────────────────────────────────────────────────────────
 
 async function ask(user: string, task: string, maxTokens: number, json = false) {
+  // The prompts name the current event (and only it) — see withEvent().
+  const ev = await getEventContext();
   return generateCompletion({
-    system: `${REVIEWER_PERSONA}\n\n${task}`,
-    user,
+    system: withEvent(`${REVIEWER_PERSONA}\n\n${task}`, ev),
+    user: withEvent(user, ev),
     maxTokens,
     temperature: json ? 0.2 : 0.4,
     timeoutMs: 100000,

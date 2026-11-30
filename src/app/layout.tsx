@@ -13,38 +13,32 @@ const cairo = Cairo({
 });
 
 const SITE_URL = "https://sqaps-conference.vercel.app";
-const TITLE =
-  "المؤتمر العلمي الدولي الثالث - الجرائم العابرة للحدود | أكاديمية السلطان قابوس لعلوم الشرطة";
+// Neutral on purpose: the event changes (conference, forum…) without a code
+// change. The tab title follows the event's content once the page loads
+// (DocumentTitle in SiteContentProvider).
+const TITLE = "نظام إدارة الجلسات | أكاديمية السلطان قابوس لعلوم الشرطة";
 const DESCRIPTION =
-  "المؤتمر العلمي الدولي الثالث - الجرائم العابرة للحدود، تنظمه أكاديمية السلطان قابوس لعلوم الشرطة. استعرض محاور المؤتمر وأوراقه العلمية.";
+  "نظام إدارة الجلسات لفعاليات أكاديمية السلطان قابوس لعلوم الشرطة: المحاور والجلسات والمتحدثون والبرنامج ودليل القاعات.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
-  keywords: [
-    "المؤتمر العلمي",
-    "الجرائم العابرة للحدود",
-    "أكاديمية السلطان قابوس لعلوم الشرطة",
-    "عمان",
-    "علوم الشرطة",
-  ],
+  keywords: ["أكاديمية السلطان قابوس لعلوم الشرطة", "نظام إدارة الجلسات", "نزوى", "عمان", "علوم الشرطة"],
   authors: [{ name: "أكاديمية السلطان قابوس لعلوم الشرطة" }],
   // Share card (WhatsApp / X / LinkedIn …). The image is app/opengraph-image.jpg.
   openGraph: {
     type: "website",
     locale: "ar_OM",
     url: SITE_URL,
-    siteName: "المؤتمر العلمي الدولي الثالث",
-    title: "المؤتمر العلمي الدولي الثالث — الجرائم العابرة للحدود",
-    description:
-      "أكاديمية السلطان قابوس لعلوم الشرطة · ٣ – ٤ نوفمبر ٢٠٢٦ · نزوى، سلطنة عُمان",
+    siteName: "نظام إدارة الجلسات",
+    title: TITLE,
+    description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "المؤتمر العلمي الدولي الثالث — الجرائم العابرة للحدود",
-    description:
-      "أكاديمية السلطان قابوس لعلوم الشرطة · ٣ – ٤ نوفمبر ٢٠٢٦ · نزوى، سلطنة عُمان",
+    title: TITLE,
+    description: DESCRIPTION,
   },
 };
 

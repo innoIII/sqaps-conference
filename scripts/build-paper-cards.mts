@@ -104,7 +104,8 @@ async function build(job: Job) {
     body: JSON.stringify({
       model: MODEL,
       messages: [
-        { role: "system", content: `${REVIEWER_PERSONA}\n\n${CARD_INSTRUCTIONS}` },
+        // Event placeholders ({{EVENT}}…) are filled by the site at run time; offline cards stay neutral.
+        { role: "system", content: `${REVIEWER_PERSONA}\n\n${CARD_INSTRUCTIONS}`.replace(/\{\{ABOUT\}\}/g, "").replace(/\{\{[A-Z]+\}\}/g, "الفعالية") },
         { role: "user", content: user },
       ],
       max_tokens: 4000,

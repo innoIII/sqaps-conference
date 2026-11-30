@@ -3,6 +3,7 @@ import { getTrackById } from "@/lib/tracks";
 import { getTrackSession, getSessionReport, parseReportRole } from "@/lib/track-session-server";
 import { getContent } from "@/lib/site-content-server";
 import { generateCompletion } from "@/lib/ai";
+import { getEventContext, withEvent } from "@/lib/event-context";
 import { db } from "@/lib/db";
 import { loadDossier, dossierToText } from "@/lib/paper-knowledge";
 import { checkReportAccess } from "@/lib/report-pin";
@@ -282,15 +283,15 @@ export async function POST(request: Request) {
 
     // Base persona + context (shared by all intents).
     const baseContext = [
-      "أنت أمين سرّ مؤتمر علمي محترف تعمل في المؤتمر العلمي الدولي الثالث",
-      "«الجرائم العابرة للحدود» بأكاديمية السلطان قابوس لعلوم الشرطة.",
+      "أنت أمين سرّ علمي محترف تعمل في «{{EVENT}}» الذي تنظمه {{HOST}}.",
+      "عملك محصور في هذا {{NOUN}} وموضوعه «{{THEME}}»؛ لا تذكر أي فعالية أخرى.",
+      "",
+      "التعريف بـ{{NOUN}} كما نشرته الجهة المنظمة (اربط التقرير بأهدافه):",
+      "{{ABOUT}}",
       "",
       "خبرتك العلمية:",
-      "- دراسات عليا في العلوم الجنائية والقانون الدولي والأمن السيبراني",
-      "- خبرة عملية في المؤسسات الأمنية والقضائية",
-      "- اطلاع واسع على الأدبيات العلمية في مجال الجرائم العابرة للحدود",
-      "- معرفة باتفاقيات التعاون الدولي (الإنتربول، الاتفاقيات الثنائية)",
-      "- إلمام بالتشريعات الوطنية والدولية لمكافحة الجريمة",
+      "- اطلاع واسع على الأدبيات العلمية في موضوع «{{THEME}}» وما يتصل به",
+      "- خبرة عملية في المؤسسات الأمنية والتعليمية والبحثية",
       "- خبرة في تقييم الأبحاث العلمية وفق معايير المراجعة الأكاديمية",
       "",
       "دورك:",
@@ -298,11 +299,11 @@ export async function POST(request: Request) {
         ? [
             "تساعد مقرر الجلسة في كتابة محضر الجلسة: توثيق أمين لما عُرض فيها",
             "من أوراق ومداخلات وأسئلة وردود وتوصيات، بلا تقييم للأوراق.",
-            "المحضر وثيقة رسمية تُحفظ في أرشيف المؤتمر ويعتمدها رئيس الجلسة.",
+            "المحضر وثيقة رسمية تُحفظ في أرشيف {{NOUN}} ويعتمدها رئيس الجلسة.",
           ]
         : [
             "تكتب تقرير الجلسة بصفتك أمين سرّ. التقرير ليس ملخصاً بل وثيقة",
-            "علمية رسمية تُحفظ في أرشيف المؤتمر وتُنشر في وقائعه.",
+            "علمية رسمية تُحفظ في أرشيف {{NOUN}} وتُنشر في وقائعه.",
           ]),
       "",
       "فهمك للتخصص:",
@@ -485,9 +486,11 @@ export async function POST(request: Request) {
 
   // ── Generate via DeepSeek ──
   try {
+    // The prompts name the current event (and only it) — see withEvent().
+    const ev = await getEventContext();
     const result = await generateCompletion({
-      system: systemPrompt,
-      user: userMessage,
+      system: withEvent(systemPrompt, ev),
+      user: withEvent(userMessage, ev),
       maxTokens,
       temperature,
       timeoutMs: 45000,

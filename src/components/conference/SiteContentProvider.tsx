@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useCallback, useEffect, type ReactNode } from "react";
 import { useSiteContent } from "@/hooks/use-site-content";
 
 type ContentMap = Record<string, string>;
@@ -56,6 +56,13 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     },
     [setContent],
   );
+
+  // The tab title follows the current event (the server title is neutral).
+  const title = content["conference.title"]?.trim();
+  const subtitle = content["conference.subtitle"]?.trim();
+  useEffect(() => {
+    if (title) document.title = `${title}${subtitle ? ` — ${subtitle}` : ""} | نظام إدارة الجلسات`;
+  }, [title, subtitle]);
 
   return (
     <SiteContentContext.Provider
