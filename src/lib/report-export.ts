@@ -10,6 +10,8 @@
  * paragraphs.
  */
 
+import { CONFERENCE_LOGO_ENDPOINT } from "@/lib/site-settings";
+
 export interface ExportDoc {
   /** Main heading, e.g. "تقرير رئيس الجلسة". */
   title: string;
@@ -80,6 +82,10 @@ function documentHtml(doc: ExportDoc, forWord: boolean): string {
   const meta = (doc.meta ?? []).filter(([, v]) => v?.trim());
   const logo = (name: string) =>
     `<img src="${origin}/logo/${name}.png" width="78" height="78" style="width:78px;height:78px" alt="">`;
+  // The conference logo is chosen in /admin → «الإعدادات العامة»; the endpoint
+  // redirects to the one in use (PNG where there is a choice, for Word). Only
+  // the height is fixed, as an uploaded logo need not be square.
+  const conferenceLogo = `<img src="${origin}${CONFERENCE_LOGO_ENDPOINT}?fallback=png" height="78" style="height:78px;width:auto;max-width:90px" alt="">`;
   return `<!doctype html>
 <html lang="ar" dir="rtl"${forWord ? ' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"' : ""}>
 <head>
@@ -123,7 +129,7 @@ ${forWord ? "" : '<link rel="stylesheet" href="https://fonts.googleapis.com/css2
 <table class="head"><tr>
   <td style="width:90px">${logo("academy-logo")}</td>
   <td class="org"><div class="a">${ACADEMY}</div><div class="c">${esc(doc.conference ?? "المؤتمر العلمي الدولي الثالث")}</div></td>
-  <td style="width:90px;text-align:left">${logo("conference-logo")}</td>
+  <td style="width:90px;text-align:left">${conferenceLogo}</td>
 </tr></table>
 <h1>${esc(doc.title)}</h1>
 ${doc.subtitle ? `<p class="sub">${esc(doc.subtitle)}</p>` : ""}

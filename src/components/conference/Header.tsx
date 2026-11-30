@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { CalendarDays, MapPin, Clock } from "lucide-react";
 import { conferenceInfo } from "@/lib/conference-info";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { useConferenceLogo } from "@/hooks/use-conference-logo";
 
 /**
  * Header / Hero
@@ -15,6 +16,7 @@ import { useSiteContentValue } from "./SiteContentProvider";
  */
 export function Header() {
   const { get } = useSiteContentValue();
+  const conferenceLogo = useConferenceLogo();
   const facts = [
     { icon: CalendarDays, label: get("conference.dates", conferenceInfo.dates) },
     { icon: Clock, label: get("conference.duration", conferenceInfo.duration) },
@@ -133,7 +135,7 @@ export function Header() {
             style={{ perspective: 1000 }}
           >
             <img
-              src="/logo/conference-logo.webp"
+              src={conferenceLogo}
               width={96}
               height={96}
               fetchPriority="high"

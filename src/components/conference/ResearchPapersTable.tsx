@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import { FileText, Eye, Download, User, FileBadge, Inbox, Users } from "lucide-react";
 import type { ResearchPaper } from "@/types";
 import { PhoneLink } from "./PhoneLink";
+import { useSiteContentValue } from "./SiteContentProvider";
+import { SETTINGS, setting } from "@/lib/site-settings";
 
 interface ResearchPapersTableProps {
   papers: ResearchPaper[];
@@ -96,8 +98,16 @@ export function ResearchPapersTable({
   loading,
   onPreview,
 }: ResearchPapersTableProps) {
+  const { get } = useSiteContentValue();
   const slots = papers.filter((p) => p.title || p.researcher || p.paperUrl || p.cvUrl);
   const count = slots.length;
+
+  // File columns shown (and their names), from /admin → «الإعدادات العامة».
+  const label = (name: "paperLabel" | "cvLabel") => setting(get, name).trim() || SETTINGS[name].fallback;
+  const fileColumns = [
+    { kind: "paper", show: setting(get, "paperShow") !== "0", label: label("paperLabel"), icon: FileText, url: (p: ResearchPaper) => p.paperUrl },
+    { kind: "cv", show: setting(get, "cvShow") !== "0", label: label("cvLabel"), icon: FileBadge, url: (p: ResearchPaper) => p.cvUrl },
+  ].filter((c) => c.show);
 
   // ── Loading state ──
   if (loading) {
@@ -197,27 +207,24 @@ export function ResearchPapersTable({
                   ))}
                 </div>
               )}
-              {/* PDF buttons */}
-              <div className="grid grid-cols-2 gap-2 border-t border-[#E2E5EC] pt-2">
-                <div>
-                  <p className="mb-1 text-[9px] font-bold text-[#9CA3AF]" dir="rtl">الورقة البحثية</p>
-                  <PdfCell
-                    url={p.paperUrl}
-                    label={`ورقة ${p.slot} - ${formatResearchers(p.researcher)}`}
-                    onPreview={onPreview}
-                    compact
-                  />
+              {/* PDF buttons (the file columns chosen in the admin settings) */}
+              {fileColumns.length > 0 && (
+                <div
+                  className={`grid gap-2 border-t border-[#E2E5EC] pt-2 ${fileColumns.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+                >
+                  {fileColumns.map((col) => (
+                    <div key={col.kind}>
+                      <p className="mb-1 text-[9px] font-bold text-[#9CA3AF]" dir="rtl">{col.label}</p>
+                      <PdfCell
+                        url={col.url(p)}
+                        label={`${col.label} ${p.slot} - ${formatResearchers(p.researcher)}`}
+                        onPreview={onPreview}
+                        compact
+                      />
+                    </div>
+                  ))}
                 </div>
-                <div>
-                  <p className="mb-1 text-[9px] font-bold text-[#9CA3AF]" dir="rtl">السيرة الذاتية</p>
-                  <PdfCell
-                    url={p.cvUrl}
-                    label={`سيرة ${p.slot} - ${formatResearchers(p.researcher)}`}
-                    onPreview={onPreview}
-                    compact
-                  />
-                </div>
-              </div>
+              )}
             </div>
           );
         })}
@@ -300,51 +307,30 @@ export function ResearchPapersTable({
               })}
             </tr>
 
-            {/* Row 3: Paper PDF */}
-            <tr className="border-b border-[#E2E5EC]">
-              <th
-                scope="row"
-                className="sticky right-0 z-10 w-28 border-l border-[#E2E5EC] bg-[#0B1B3D] px-3 py-3 text-xs font-bold text-[#D4AF37]"
-                dir="rtl"
-              >
-                <span className="flex items-center justify-center gap-1">
-                  <FileText className="h-3.5 w-3.5" aria-hidden />
-                  الورقة البحثية
-                </span>
-              </th>
-              {slots.map((p, i) => (
-                <td key={i} className="min-w-[160px] px-2 align-middle">
-                  <PdfCell
-                    url={p.paperUrl}
-                    label={`ورقة ${p.slot} - ${formatResearchers(p.researcher)}`}
-                    onPreview={onPreview}
-                  />
-                </td>
-              ))}
-            </tr>
-
-            {/* Row 4: CV PDF */}
-            <tr>
-              <th
-                scope="row"
-                className="sticky right-0 z-10 w-28 border-l border-[#E2E5EC] bg-[#0B1B3D] px-3 py-3 text-xs font-bold text-[#D4AF37]"
-                dir="rtl"
-              >
-                <span className="flex items-center justify-center gap-1">
-                  <FileBadge className="h-3.5 w-3.5" aria-hidden />
-                  السيرة الذاتية
-                </span>
-              </th>
-              {slots.map((p, i) => (
-                <td key={i} className="min-w-[160px] px-2 align-middle">
-                  <PdfCell
-                    url={p.cvUrl}
-                    label={`سيرة ${p.slot} - ${formatResearchers(p.researcher)}`}
-                    onPreview={onPreview}
-                  />
-                </td>
-              ))}
-            </tr>
+            {/* Rows 3–4: file PDFs (paper, CV — shown and named in the admin settings) */}
+            {fileColumns.map((col, ci) => (
+              <tr key={col.kind} className={ci < fileColumns.length - 1 ? "border-b border-[#E2E5EC]" : undefined}>
+                <th
+                  scope="row"
+                  className="sticky right-0 z-10 w-28 border-l border-[#E2E5EC] bg-[#0B1B3D] px-3 py-3 text-xs font-bold text-[#D4AF37]"
+                  dir="rtl"
+                >
+                  <span className="flex items-center justify-center gap-1">
+                    <col.icon className="h-3.5 w-3.5" aria-hidden />
+                    {col.label}
+                  </span>
+                </th>
+                {slots.map((p, i) => (
+                  <td key={i} className="min-w-[160px] px-2 align-middle">
+                    <PdfCell
+                      url={col.url(p)}
+                      label={`${col.label} ${p.slot} - ${formatResearchers(p.researcher)}`}
+                      onPreview={onPreview}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

@@ -13,7 +13,7 @@ export const SETTINGS = {
   /** CV file column in the sessions table. */
   cvShow: { key: "papers.cv.show", fallback: "1" },
   cvLabel: { key: "papers.cv.label", fallback: "السيرة الذاتية" },
-  /** Changes on every conference-logo upload; empty = the original logo file. */
+  /** Conference logo: "" Nizwa (default), "original" first conference, else upload version. */
   logoVersion: { key: "brand.conferenceLogo.v", fallback: "" },
 } as const;
 
@@ -28,7 +28,34 @@ export function setting(get: (key: string, fallback: string) => string, name: Se
   return get(s.key, s.fallback);
 }
 
-/** URL of the conference logo (the left one): the uploaded logo when there is one. */
-export function conferenceLogoUrl(version: string): string {
-  return version ? `/api/brand/conference-logo?v=${encodeURIComponent(version)}` : "/logo/conference-logo.webp";
+/** Settings row holding the uploaded conference logo: JSON { mime, data (base64), updatedAt }. */
+export const CONFERENCE_LOGO_SETTING = "brand.conferenceLogo";
+
+/** Default conference logo (University of Nizwa), shipped with the site. */
+export const DEFAULT_CONFERENCE_LOGO = "/logo/nizwa-logo.png";
+
+/** The first conference's logo (also shipped as .png for Word letterheads). */
+export const FIRST_CONFERENCE_LOGO = "/logo/conference-logo.webp";
+export const FIRST_CONFERENCE_LOGO_PNG = "/logo/conference-logo.png";
+
+/** Value of brand.conferenceLogo.v that selects the first conference's logo. */
+export const FIRST_CONFERENCE_LOGO_VERSION = "original";
+
+/**
+ * Public endpoint of the conference logo. Without a current `?v=` it redirects
+ * to the logo in use, so it is right even before the site content has loaded.
+ */
+export const CONFERENCE_LOGO_ENDPOINT = "/api/brand/conference-logo";
+
+/**
+ * URL of the conference logo (the left one) for a brand.conferenceLogo.v value:
+ *   ""          → the University of Nizwa logo (default)
+ *   "original"  → the first conference's logo
+ *   anything else → the uploaded logo (that value is its version)
+ * `png` asks for a PNG file where there is a choice (Word cannot show WebP).
+ */
+export function conferenceLogoUrl(version: string, png = false): string {
+  if (!version) return DEFAULT_CONFERENCE_LOGO;
+  if (version === FIRST_CONFERENCE_LOGO_VERSION) return png ? FIRST_CONFERENCE_LOGO_PNG : FIRST_CONFERENCE_LOGO;
+  return `${CONFERENCE_LOGO_ENDPOINT}?v=${encodeURIComponent(version)}`;
 }

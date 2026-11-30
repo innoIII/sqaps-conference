@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ArrowRight, Loader2, Printer } from "lucide-react";
 import { fresh } from "@/lib/cache";
+import { useConferenceLogo } from "@/hooks/use-conference-logo";
 
 /**
  * /admin/qr — printable door signs for the hall guide (protected like /admin).
@@ -53,11 +54,12 @@ function Card({
   /** Session cards: time + hall. */
   sub?: { time?: string; hall?: string };
 }) {
+  const conferenceLogo = useConferenceLogo();
   return (
     <article className="qr-card flex flex-col overflow-hidden rounded-2xl border-2 border-[#0B1B3D] bg-white" dir="rtl">
       <header className="flex items-center gap-3 bg-[#0B1B3D] px-5 py-3 text-white" style={{ borderBottom: "4px solid #D4AF37" }}>
         <img src="/logo/academy-logo.webp" alt="" className="h-12 w-12 object-contain" />
-        <img src="/logo/conference-logo.webp" alt="" className="h-12 w-12 object-contain" />
+        <img src={conferenceLogo} alt="" className="h-12 w-12 object-contain" />
         <div className="min-w-0">
           <p className="text-xs font-bold text-[#D4AF37]">المؤتمر العلمي الدولي الثالث</p>
           <p className="text-lg font-extrabold">دليل القاعات</p>
