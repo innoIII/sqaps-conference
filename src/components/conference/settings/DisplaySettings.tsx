@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Check, FileBadge, FileText, Loader2, MessageSquareText, Save } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarRange,
+  Check,
+  FileBadge,
+  FileText,
+  Layers3,
+  Loader2,
+  MessageSquareText,
+  Save,
+} from "lucide-react";
 import { SettingsCard } from "./SettingsCard";
 import { useSiteContentValue } from "../SiteContentProvider";
 import { SETTINGS, setting } from "@/lib/site-settings";
@@ -12,13 +22,16 @@ interface Draft {
   cvShow: boolean;
   cvLabel: string;
   questionsEnabled: boolean;
+  tracksShow: boolean;
+  programShow: boolean;
 }
 
 const MAX_LABEL = 40;
 
 /**
  * The file columns of the sessions' papers table (paper, CV: shown or not, and
- * their names — e.g. «العرض التقديمي»), and audience questions on/off (the
+ * their names — e.g. «العرض التقديمي»), the home-page sections («المحاور»,
+ * program) and audience questions on/off (the
  * floating button, the /qn form and the questions API). One «حفظ» writes all.
  */
 export function DisplaySettings() {
@@ -34,6 +47,8 @@ export function DisplaySettings() {
     cvShow: setting(get, "cvShow") !== "0",
     cvLabel: setting(get, "cvLabel"),
     questionsEnabled: setting(get, "questionsEnabled") !== "0",
+    tracksShow: setting(get, "tracksShow") !== "0",
+    programShow: setting(get, "programShow") !== "0",
   };
   const form = draft ?? saved;
   const edit = (patch: Partial<Draft>) => {
@@ -60,6 +75,8 @@ export function DisplaySettings() {
       [SETTINGS.cvShow.key]: form.cvShow ? "1" : "0",
       [SETTINGS.cvLabel.key]: cvLabel || saved.cvLabel.trim() || SETTINGS.cvLabel.fallback,
       [SETTINGS.questionsEnabled.key]: form.questionsEnabled ? "1" : "0",
+      [SETTINGS.tracksShow.key]: form.tracksShow ? "1" : "0",
+      [SETTINGS.programShow.key]: form.programShow ? "1" : "0",
     };
     setSaving(true);
     setMessage(null);
@@ -110,8 +127,8 @@ export function DisplaySettings() {
 
   return (
     <SettingsCard
-      title="الملفات وأسئلة الجمهور"
-      description="أعمدة الملفات في جدول الأوراق البحثية لكل جلسة وأسماؤها، وتشغيل استقبال أسئلة الجمهور أو إيقافه."
+      title="ما يظهر في الموقع"
+      description="أعمدة الملفات في جدول الأوراق البحثية وأسماؤها، وأقسام الصفحة الرئيسية، واستقبال أسئلة الجمهور."
     >
       <div className="space-y-5" dir="rtl">
         {/* File columns */}
@@ -143,6 +160,43 @@ export function DisplaySettings() {
                 className="mt-1 h-10 w-full rounded-lg border border-[#E2E5EC] bg-white px-3 text-sm text-[#0B1B3D] placeholder:text-[#9CA3AF] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 disabled:bg-[#F5F6F8] disabled:text-[#9CA3AF]"
               />
               <p className="mt-1 text-[11px] text-[#9CA3AF]">مثال: «العرض التقديمي». يظهر عنواناً للعمود وعلى أزراره.</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Home-page sections */}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {[
+            {
+              id: "tracks",
+              icon: Layers3,
+              title: "قسم «محاور المؤتمر»",
+              checked: form.tracksShow,
+              set: (v: boolean) => edit({ tracksShow: v }),
+              note: "المحاور وجلساتها وأوراقها في الصفحة الرئيسية، ورابط «المحاور» في الشريط العلوي والتذييل.",
+            },
+            {
+              id: "program",
+              icon: CalendarRange,
+              title: "قسم «برنامج المؤتمر»",
+              checked: form.programShow,
+              set: (v: boolean) => edit({ programShow: v }),
+              note: "البرنامج في الصفحة الرئيسية، ورابط «البرنامج». محتوى البرنامج يبقى محفوظاً.",
+            },
+          ].map((s) => (
+            <div key={s.id} className="rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] p-4">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#0B1B3D]">
+                <input
+                  type="checkbox"
+                  checked={s.checked}
+                  onChange={(e) => s.set(e.target.checked)}
+                  disabled={loading}
+                  className="h-4 w-4 accent-[#0B1B3D]"
+                />
+                <s.icon className="h-4 w-4 text-[#D4AF37]" aria-hidden />
+                إظهار {s.title}
+              </label>
+              <p className="mt-1 text-[11px] text-[#6B7280]">{s.note}</p>
             </div>
           ))}
         </div>

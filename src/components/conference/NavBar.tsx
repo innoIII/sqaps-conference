@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { conferenceInfo } from "@/lib/conference-info";
 import { useSiteContentValue } from "./SiteContentProvider";
-import { useHasVisibleTracks } from "./HiddenTracks";
+import { usePublicSections } from "./HiddenTracks";
 
 const NAV_ITEMS = [
   { id: "about", label: "عن المؤتمر" },
@@ -26,9 +26,11 @@ export function NavBar() {
   const [visible, setVisible] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { get } = useSiteContentValue();
-  // «المحاور» only while at least one session is visible.
-  const hasTracks = useHasVisibleTracks();
-  const navItems = NAV_ITEMS.filter((item) => item.id !== "tracks" || hasTracks);
+  // «المحاور» / «البرنامج» only while their sections are shown.
+  const sections = usePublicSections();
+  const navItems = NAV_ITEMS.filter(
+    (item) => (item.id !== "tracks" || sections.tracks) && (item.id !== "schedule" || sections.schedule),
+  );
 
   // Dynamic brand title — falls back to the static conference title, then
   // to a generic "المؤتمر الدولي الثالث" if neither is available.

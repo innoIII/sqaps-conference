@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { EyeOff } from "lucide-react";
 import { isTrackHidden, tracks as staticTracks, visibleTrackIds } from "@/lib/tracks";
+import { setting } from "@/lib/site-settings";
 import { useSiteContentValue } from "./SiteContentProvider";
 
 /**
@@ -14,6 +15,20 @@ export function useHasVisibleTracks(): boolean {
   const count =
     parseInt(get("tracks.count", String(staticTracks.length)), 10) || staticTracks.length;
   return visibleTrackIds(get, count).length > 0;
+}
+
+/**
+ * Which home-page sections visitors see (admin → الإعدادات العامة): the
+ * «محاور المؤتمر» section needs the section switch on and a visible session;
+ * the program has its own switch. Nav bar and footer links follow.
+ */
+export function usePublicSections(): { tracks: boolean; schedule: boolean } {
+  const { get } = useSiteContentValue();
+  const hasTracks = useHasVisibleTracks();
+  return {
+    tracks: hasTracks && setting(get, "tracksShow") !== "0",
+    schedule: setting(get, "programShow") !== "0",
+  };
 }
 
 /**

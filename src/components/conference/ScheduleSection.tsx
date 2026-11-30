@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { schedule, type ScheduleDay } from "@/lib/conference-info";
 import { getTrackById, isTrackHidden } from "@/lib/tracks";
+import { setting } from "@/lib/site-settings";
 import { SectionHeading } from "./SectionHeading";
 import { useSiteContentValue } from "./SiteContentProvider";
 
@@ -63,6 +64,9 @@ const TYPE_META: Record<
  */
 export function ScheduleSection() {
   const { get } = useSiteContentValue();
+
+  // The whole program can be switched off in admin → الإعدادات العامة.
+  if (setting(get, "programShow") === "0") return null;
 
   // Build the day list dynamically from the content map (so admins can
   // add/remove sessions and the public site reflects it).

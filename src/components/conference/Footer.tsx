@@ -14,7 +14,7 @@ import {
 import { conferenceInfo } from "@/lib/conference-info";
 import { WhatsAppModal } from "./WhatsAppModal";
 import { useSiteContentValue } from "./SiteContentProvider";
-import { useHasVisibleTracks } from "./HiddenTracks";
+import { usePublicSections } from "./HiddenTracks";
 import { useConferenceLogo } from "@/hooks/use-conference-logo";
 
 /**
@@ -37,8 +37,8 @@ const QUICK_LINKS = [
 
 export function Footer() {
   const { get } = useSiteContentValue();
-  // «المحاور» only while at least one session is visible.
-  const hasTracks = useHasVisibleTracks();
+  // «المحاور» / «البرنامج» only while their sections are shown.
+  const sections = usePublicSections();
   const conferenceLogo = useConferenceLogo();
   const { contact } = conferenceInfo;
   const [waPhone, setWaPhone] = useState<string | null>(null);
@@ -103,7 +103,9 @@ export function Footer() {
               روابط سريعة
             </h3>
             <ul className="space-y-1.5">
-              {QUICK_LINKS.filter((link) => link.id !== "tracks" || hasTracks).map((link) => (
+              {QUICK_LINKS.filter(
+                (link) => (link.id !== "tracks" || sections.tracks) && (link.id !== "schedule" || sections.schedule),
+              ).map((link) => (
                 <li key={link.id}>
                   <button
                     type="button"

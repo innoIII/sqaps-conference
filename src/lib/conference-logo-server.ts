@@ -6,8 +6,8 @@ import { CONFERENCE_LOGO_SETTING } from "@/lib/site-settings";
  *
  * The uploaded image lives in the `settings` table (key brand.conferenceLogo,
  * JSON { mime, data (base64), updatedAt }); the site-content key
- * brand.conferenceLogo.v says which logo the site shows (empty = the original
- * file). Restoring the original only clears the version: the upload stays.
+ * brand.conferenceLogo.v says which logo the site shows (see conferenceLogoUrl
+ * in site-settings.ts). Switching logos never deletes the upload.
  */
 
 /** Largest accepted logo (decoded bytes). */

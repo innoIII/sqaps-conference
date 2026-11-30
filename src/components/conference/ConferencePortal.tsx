@@ -13,6 +13,7 @@ import { BackToTop } from "./BackToTop";
 import { QuestionsButton } from "./QuestionsButton";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { setting } from "@/lib/site-settings";
+import { usePublicSections } from "./HiddenTracks";
 
 export function ConferencePortal() {
   const [chosenId, setSelectedId] = useState<number>(DEFAULT_TRACK_ID);
@@ -28,6 +29,7 @@ export function ConferencePortal() {
   // is hidden, the first visible session is shown instead.
   const visibleIds = visibleTrackIds(get, trackCount);
   const selectedId = visibleIds.includes(chosenId) ? chosenId : (visibleIds[0] ?? chosenId);
+  const sections = usePublicSections();
 
   const { track, loading, error, reload } = useTrackContent(selectedId);
 
@@ -58,9 +60,9 @@ export function ConferencePortal() {
 
   return (
     <div className="flex flex-col gap-10 pb-12 sm:gap-14">
-      {/* Tracks selector + content panel — none at all when every session is
-          hidden (admin → الإعدادات العامة) */}
-      {visibleIds.length > 0 && (
+      {/* Tracks selector + content panel — none at all when the section is off or
+          every session is hidden (admin → الإعدادات العامة) */}
+      {sections.tracks && (
         <>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -93,7 +95,9 @@ export function ConferencePortal() {
 
       {/* Floating buttons */}
       <BackToTop />
-      {setting(get, "questionsEnabled") !== "0" && <QuestionsButton trackId={selectedId} />}
+      {setting(get, "questionsEnabled") !== "0" && visibleIds.length > 0 && (
+        <QuestionsButton trackId={selectedId} />
+      )}
     </div>
   );
 }
