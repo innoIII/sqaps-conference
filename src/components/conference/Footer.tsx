@@ -119,17 +119,6 @@ export function Footer() {
                   </button>
                 </li>
               ))}
-              {/* Admin link */}
-              <li>
-                <a
-                  href="/admin"
-                  className="group inline-flex w-full items-center gap-1 text-right text-xs font-medium text-[#475569] transition-colors hover:text-[#D4AF37]"
-                  dir="rtl"
-                >
-                  <ChevronLeft className="h-3 w-3 text-[#D4AF37] opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
-                  <span className="flex-1">لوحة الإدارة</span>
-                </a>
-              </li>
             </ul>
           </div>
 

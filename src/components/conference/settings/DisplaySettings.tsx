@@ -33,6 +33,7 @@ interface Draft {
   infoVenueShow: boolean;
   infoChairShow: boolean;
   infoSecretaryShow: boolean;
+  secretaryReportShow: boolean;
 }
 
 /** The info boxes above each session's papers, in the order they appear. */
@@ -41,6 +42,7 @@ const INFO_CELLS = [
   { name: "infoVenueShow", title: "المكان" },
   { name: "infoChairShow", title: "إدارة الجلسة (رئيس الجلسة)" },
   { name: "infoSecretaryShow", title: "مقرر الجلسة" },
+  { name: "secretaryReportShow", title: "قسم «تقرير مقرر الجلسة»" },
 ] as const;
 
 const MAX_LABEL = 40;
@@ -73,6 +75,7 @@ export function DisplaySettings() {
     infoVenueShow: setting(get, "infoVenueShow") !== "0",
     infoChairShow: setting(get, "infoChairShow") !== "0",
     infoSecretaryShow: setting(get, "infoSecretaryShow") !== "0",
+    secretaryReportShow: setting(get, "secretaryReportShow") !== "0",
   };
   const form = draft ?? saved;
   const edit = (patch: Partial<Draft>) => {

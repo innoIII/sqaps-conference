@@ -13,6 +13,7 @@ import { ContentSkeleton } from "./Skeleton";
 import { useTrackSession } from "@/hooks/use-track-session";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { trackNumber } from "@/lib/tracks";
+import { setting } from "@/lib/site-settings";
 
 interface ContentCardProps {
   track: TrackInfo | null;
@@ -189,13 +190,16 @@ export function ContentCard({
                   authorName={session?.chair}
                 />
 
-                {/* Rapporteur's report (محضر الجلسة) — same layout, own thinker tools */}
-                <SessionReportEditor
-                  trackId={track.id}
-                  trackTitle={trackTitle}
-                  role="secretary"
-                  authorName={session?.secretary}
-                />
+                {/* Rapporteur's report (محضر الجلسة) — same layout, own thinker tools;
+                    can be switched off in admin → الإعدادات العامة */}
+                {setting(get, "secretaryReportShow") !== "0" && (
+                  <SessionReportEditor
+                    trackId={track.id}
+                    trackTitle={trackTitle}
+                    role="secretary"
+                    authorName={session?.secretary}
+                  />
+                )}
               </motion.div>
             )}
           </AnimatePresence>

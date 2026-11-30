@@ -26,6 +26,8 @@ export const SETTINGS = {
   infoVenueShow: { key: "session.info.venue.show", fallback: "1" },
   infoChairShow: { key: "session.info.chair.show", fallback: "1" },
   infoSecretaryShow: { key: "session.info.secretary.show", fallback: "1" },
+  /** The rapporteur's report section (محضر الجلسة) under each session. */
+  secretaryReportShow: { key: "session.report.secretary.show", fallback: "0" },
   /** What the event is called in fixed headings: «عن المؤتمر», «محاور المؤتمر»… */
   eventNoun: { key: "site.event.noun", fallback: "المؤتمر" },
   /** Registration button in the hero; shown only when the URL is an https link. */
