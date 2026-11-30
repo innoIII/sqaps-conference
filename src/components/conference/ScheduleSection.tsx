@@ -10,6 +10,7 @@ import {
   Clock,
   User,
   MapPin,
+  DoorOpen,
 } from "lucide-react";
 import { schedule, type ScheduleDay } from "@/lib/conference-info";
 import { getTrackById, isTrackHidden } from "@/lib/tracks";
@@ -52,6 +53,14 @@ const TYPE_META: Record<
     bg: "bg-[#E0E7FF]",
     bar: "bg-[#0B1B3D]",
     ring: "ring-[#0B1B3D]/30",
+  },
+  reception: {
+    icon: DoorOpen,
+    label: "استقبال",
+    tint: "text-[#0B1B3D]",
+    bg: "bg-[#ECFDF5]",
+    bar: "bg-[#0B1B3D]",
+    ring: "ring-[#0B1B3D]/20",
   },
 };
 
@@ -189,13 +198,16 @@ export function ScheduleSection() {
                     </span>
                     <div className="min-w-0 flex-1 pt-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full bg-[#0B1B3D]/5 px-2.5 py-1 text-xs font-bold text-[#0B1B3D]"
-                          dir="rtl"
-                        >
-                          <Clock className="h-3 w-3 text-[#D4AF37]" aria-hidden />
-                          {session.time}
-                        </span>
+                        {/* An item without a time (e.g. a short briefing) shows no clock */}
+                        {session.time.trim() && (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full bg-[#0B1B3D]/5 px-2.5 py-1 text-xs font-bold text-[#0B1B3D]"
+                            dir="rtl"
+                          >
+                            <Clock className="h-3 w-3 text-[#D4AF37]" aria-hidden />
+                            {session.time}
+                          </span>
+                        )}
                         <span
                           className={`inline-flex items-center gap-1 rounded-full ${meta.bg} px-2.5 py-1 text-[10px] font-bold ${meta.tint}`}
                           dir="rtl"

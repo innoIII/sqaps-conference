@@ -623,6 +623,7 @@ export function SiteContentEditor() {
                                 <option value="session">جلسة علمية</option>
                                 <option value="break">استراحة</option>
                                 <option value="panel">ندوة حوارية</option>
+                                <option value="reception">استقبال</option>
                               </select>
                             </div>
                             <div>

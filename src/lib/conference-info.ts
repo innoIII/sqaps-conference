@@ -66,7 +66,7 @@ export interface ScheduleDay {
     time: string;
     title: string;
     speaker?: string;
-    type: "keynote" | "session" | "break" | "panel";
+    type: "keynote" | "session" | "break" | "panel" | "reception";
     trackId?: number;
   }[];
 }
