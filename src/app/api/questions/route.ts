@@ -10,6 +10,8 @@ import {
 } from "@/lib/questions-memory";
 import type { AudienceQuestion, ApiErrorPayload, ApiSuccessResponse } from "@/types";
 import { isAdminAuthorized, adminChallenge } from "@/lib/admin-auth";
+import { getContent } from "@/lib/site-content-server";
+import { SETTINGS } from "@/lib/site-settings";
 
 /** Limits for public submissions. */
 const MAX_QUESTION = 1000;
@@ -111,6 +113,12 @@ export async function POST(request: Request) {
   if (rateLimited(request)) {
     const body: ApiErrorPayload = { error: "أرسلت عدة أسئلة خلال وقت قصير، انتظر دقيقة ثم حاول مرة أخرى" };
     return NextResponse.json(body, { status: 429 });
+  }
+
+  // Audience questions can be turned off in /admin → «الإعدادات العامة».
+  if ((await getContent(SETTINGS.questionsEnabled.key)) === "0") {
+    const body: ApiErrorPayload = { error: "استقبال الأسئلة متوقف حالياً" };
+    return NextResponse.json(body, { status: 403 });
   }
 
   let trackId: number;

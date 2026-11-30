@@ -12,6 +12,7 @@ import { MediaModal } from "./MediaModal";
 import { BackToTop } from "./BackToTop";
 import { QuestionsButton } from "./QuestionsButton";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { setting } from "@/lib/site-settings";
 
 export function ConferencePortal() {
   const [selectedId, setSelectedId] = useState<number>(DEFAULT_TRACK_ID);
@@ -82,7 +83,7 @@ export function ConferencePortal() {
 
       {/* Floating buttons */}
       <BackToTop />
-      <QuestionsButton trackId={selectedId} />
+      {setting(get, "questionsEnabled") !== "0" && <QuestionsButton trackId={selectedId} />}
     </div>
   );
 }

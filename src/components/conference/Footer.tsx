@@ -14,6 +14,7 @@ import {
 import { conferenceInfo } from "@/lib/conference-info";
 import { WhatsAppModal } from "./WhatsAppModal";
 import { useSiteContentValue } from "./SiteContentProvider";
+import { useConferenceLogo } from "@/hooks/use-conference-logo";
 
 /**
  * Footer — enhanced premium footer with:
@@ -35,6 +36,7 @@ const QUICK_LINKS = [
 
 export function Footer() {
   const { get } = useSiteContentValue();
+  const conferenceLogo = useConferenceLogo();
   const { contact } = conferenceInfo;
   const [waPhone, setWaPhone] = useState<string | null>(null);
 
@@ -57,7 +59,7 @@ export function Footer() {
               <span className="flex shrink-0 items-center gap-2">
                 <img src="/logo/academy-logo.webp" alt="أكاديمية السلطان قابوس لعلوم الشرطة" className="h-12 w-12 object-contain" loading="lazy" />
                 <span className="h-8 w-px bg-gradient-to-b from-transparent via-[#D4AF37] to-transparent" aria-hidden />
-                <img src="/logo/conference-logo.webp" alt="شعار المؤتمر" className="h-12 w-12 object-contain" loading="lazy" />
+                <img src={conferenceLogo} alt="شعار المؤتمر" className="h-12 w-12 object-contain" loading="lazy" />
               </span>
               <div>
                 <p className="text-sm font-extrabold text-[#0B1B3D]" dir="rtl">

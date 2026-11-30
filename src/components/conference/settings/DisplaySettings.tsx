@@ -1,8 +1,195 @@
 "use client";
 
+import { useState } from "react";
+import { AlertCircle, Check, FileBadge, FileText, Loader2, MessageSquareText, Save } from "lucide-react";
 import { SettingsCard } from "./SettingsCard";
+import { useSiteContentValue } from "../SiteContentProvider";
+import { SETTINGS, setting } from "@/lib/site-settings";
 
-/** Paper / CV columns and their labels, and audience questions on/off. Placeholder. */
+interface Draft {
+  paperShow: boolean;
+  paperLabel: string;
+  cvShow: boolean;
+  cvLabel: string;
+  questionsEnabled: boolean;
+}
+
+const MAX_LABEL = 40;
+
+/**
+ * The file columns of the sessions' papers table (paper, CV: shown or not, and
+ * their names — e.g. «العرض التقديمي»), and audience questions on/off (the
+ * floating button, the /qn form and the questions API). One «حفظ» writes all.
+ */
 export function DisplaySettings() {
-  return <SettingsCard title="الملفات وأسئلة الجمهور" description="قيد الإنشاء" />;
+  const { get, loading, setMany } = useSiteContentValue();
+  // Edits start from the saved values and stay local until «حفظ».
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const saved: Draft = {
+    paperShow: setting(get, "paperShow") !== "0",
+    paperLabel: setting(get, "paperLabel"),
+    cvShow: setting(get, "cvShow") !== "0",
+    cvLabel: setting(get, "cvLabel"),
+    questionsEnabled: setting(get, "questionsEnabled") !== "0",
+  };
+  const form = draft ?? saved;
+  const edit = (patch: Partial<Draft>) => {
+    setMessage(null);
+    setDraft({ ...form, ...patch });
+  };
+
+  const paperLabel = form.paperLabel.trim();
+  const cvLabel = form.cvLabel.trim();
+  const invalid =
+    (form.paperShow && !paperLabel) || (form.cvShow && !cvLabel)
+      ? "اكتب اسماً لكل عمود ظاهر"
+      : null;
+
+  const save = async () => {
+    if (invalid) {
+      setMessage({ ok: false, text: invalid });
+      return;
+    }
+    const entries: Record<string, string> = {
+      [SETTINGS.paperShow.key]: form.paperShow ? "1" : "0",
+      // A hidden column keeps its saved name when its box was left empty.
+      [SETTINGS.paperLabel.key]: paperLabel || saved.paperLabel.trim() || SETTINGS.paperLabel.fallback,
+      [SETTINGS.cvShow.key]: form.cvShow ? "1" : "0",
+      [SETTINGS.cvLabel.key]: cvLabel || saved.cvLabel.trim() || SETTINGS.cvLabel.fallback,
+      [SETTINGS.questionsEnabled.key]: form.questionsEnabled ? "1" : "0",
+    };
+    setSaving(true);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/site-content", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entries),
+      });
+      if (!res.ok) throw new Error("save failed");
+      setMany(entries);
+      setDraft(null);
+      try {
+        window.localStorage.setItem("sqaps-data-updated", `${Date.now()}`);
+      } catch {
+        // ignore
+      }
+      setMessage({ ok: true, text: "تم الحفظ، والتغييرات ظاهرة الآن على الموقع" });
+    } catch {
+      setMessage({ ok: false, text: "تعذر الحفظ — تأكد من اتصال قاعدة البيانات" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const columns = [
+    {
+      id: "paper",
+      icon: FileText,
+      title: "عمود ملف الورقة",
+      show: form.paperShow,
+      label: form.paperLabel,
+      fallback: SETTINGS.paperLabel.fallback,
+      setShow: (v: boolean) => edit({ paperShow: v }),
+      setLabel: (v: string) => edit({ paperLabel: v }),
+    },
+    {
+      id: "cv",
+      icon: FileBadge,
+      title: "عمود ملف السيرة الذاتية",
+      show: form.cvShow,
+      label: form.cvLabel,
+      fallback: SETTINGS.cvLabel.fallback,
+      setShow: (v: boolean) => edit({ cvShow: v }),
+      setLabel: (v: string) => edit({ cvLabel: v }),
+    },
+  ];
+
+  return (
+    <SettingsCard
+      title="الملفات وأسئلة الجمهور"
+      description="أعمدة الملفات في جدول الأوراق البحثية لكل جلسة وأسماؤها، وتشغيل استقبال أسئلة الجمهور أو إيقافه."
+    >
+      <div className="space-y-5" dir="rtl">
+        {/* File columns */}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {columns.map((c) => (
+            <div key={c.id} className="rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] p-4">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#0B1B3D]">
+                <input
+                  type="checkbox"
+                  checked={c.show}
+                  onChange={(e) => c.setShow(e.target.checked)}
+                  disabled={loading}
+                  className="h-4 w-4 accent-[#0B1B3D]"
+                />
+                <c.icon className="h-4 w-4 text-[#D4AF37]" aria-hidden />
+                إظهار {c.title}
+              </label>
+              <label htmlFor={`file-label-${c.id}`} className="mt-3 block text-xs font-bold text-[#6B7280]">
+                اسم العمود
+              </label>
+              <input
+                id={`file-label-${c.id}`}
+                type="text"
+                value={c.label}
+                onChange={(e) => c.setLabel(e.target.value)}
+                maxLength={MAX_LABEL}
+                disabled={loading || !c.show}
+                placeholder={c.fallback}
+                className="mt-1 h-10 w-full rounded-lg border border-[#E2E5EC] bg-white px-3 text-sm text-[#0B1B3D] placeholder:text-[#9CA3AF] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 disabled:bg-[#F5F6F8] disabled:text-[#9CA3AF]"
+              />
+              <p className="mt-1 text-[11px] text-[#9CA3AF]">مثال: «العرض التقديمي». يظهر عنواناً للعمود وعلى أزراره.</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Audience questions */}
+        <div className="rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] p-4">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-[#0B1B3D]">
+            <input
+              type="checkbox"
+              checked={form.questionsEnabled}
+              onChange={(e) => edit({ questionsEnabled: e.target.checked })}
+              disabled={loading}
+              className="h-4 w-4 accent-[#0B1B3D]"
+            />
+            <MessageSquareText className="h-4 w-4 text-[#D4AF37]" aria-hidden />
+            استقبال أسئلة الجمهور
+          </label>
+          <p className="mt-1 text-[11px] text-[#6B7280]">
+            {form.questionsEnabled
+              ? "مفعّل: يظهر زر «أسئلة الجمهور» في الموقع، وتستقبل صفحة الأسئلة ما يرسله الحضور."
+              : "متوقف: يختفي زر «أسئلة الجمهور»، وتعرض صفحة الأسئلة رسالة «استقبال الأسئلة متوقف حالياً». الأسئلة المحفوظة تبقى في تبويب الأسئلة."}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E5EC] pt-4">
+          {message ? (
+            <p
+              role={message.ok ? "status" : "alert"}
+              className={`flex items-center gap-1.5 text-sm font-bold ${message.ok ? "text-green-700" : "text-[#B91C1C]"}`}
+            >
+              {message.ok ? <Check className="h-4 w-4" aria-hidden /> : <AlertCircle className="h-4 w-4" aria-hidden />}
+              {message.text}
+            </p>
+          ) : (
+            <p className="text-xs text-[#9CA3AF]">{draft ? "لديك تغييرات لم تُحفظ" : "التغييرات تنعكس على الموقع فور الحفظ"}</p>
+          )}
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving || loading || !draft}
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0B1B3D] px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#07152F] disabled:opacity-50"
+          >
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
+            حفظ
+          </button>
+        </div>
+      </div>
+    </SettingsCard>
+  );
 }

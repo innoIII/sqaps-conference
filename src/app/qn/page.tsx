@@ -13,6 +13,9 @@ import {
 } from "lucide-react";
 import { tracks, getTrackById } from "@/lib/tracks";
 import { useSiteContentValue } from "@/components/conference/SiteContentProvider";
+import { QuestionsClosedNotice } from "@/components/conference/QuestionsClosedNotice";
+import { useConferenceLogo } from "@/hooks/use-conference-logo";
+import { setting } from "@/lib/site-settings";
 
 /** A random id per browser, so the question rate limit counts people, not the venue Wi-Fi. */
 function clientId(): string {
@@ -42,6 +45,9 @@ function clientId(): string {
  */
 export default function QnPage() {
   const { get } = useSiteContentValue();
+  const conferenceLogo = useConferenceLogo();
+  // Turned off in /admin → «الإعدادات العامة» (the API refuses new questions too).
+  const questionsClosed = setting(get, "questionsEnabled") === "0";
   const [trackId, setTrackId] = useState<number>(0); // 0 = not selected yet
   const [trackConfirmed, setTrackConfirmed] = useState(false);
   const [name, setName] = useState("");
@@ -159,7 +165,7 @@ export default function QnPage() {
               <span className="relative h-2 w-2 rotate-45 bg-[#D4AF37] shadow-md shadow-[#D4AF37]/50" />
             </div>
             <img
-              src="/logo/conference-logo.webp"
+              src={conferenceLogo}
               alt="شعار المؤتمر العلمي الدولي الثالث"
               width={80}
               height={80}
@@ -189,7 +195,10 @@ export default function QnPage() {
           </p>
         </div>
 
-        {/* Form card */}
+        {/* Form card (inner block left at its old indent to keep this change small) */}
+        {questionsClosed ? (
+          <QuestionsClosedNotice />
+        ) : (
         <div
           className="hero-rise overflow-hidden rounded-3xl bg-white shadow-2xl"
           style={{ animationDelay: "150ms" }}
@@ -491,8 +500,10 @@ export default function QnPage() {
           )}
 
         </div>
+        )}
 
         {/* Footer note */}
+        {!questionsClosed && (
         <p
           className="hero-rise mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-white/50"
           dir="rtl"
@@ -500,6 +511,7 @@ export default function QnPage() {
           <ArrowRight className="h-3 w-3" aria-hidden />
           الأسئلة تُرسل مباشرة لرئيس الجلسة المختارة
         </p>
+        )}
       </div>
     </div>
   );
