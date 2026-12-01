@@ -52,11 +52,13 @@ export async function GET(
   }
 
   const { session, papers } = await getTrackSession(numericId);
-  // Speakers' phone numbers are private: never in this public (CDN-cached)
+  // Phone numbers are private: never in this public (CDN-cached)
   // answer. The chair gets them with the session PIN (…/contacts), the admin
   // from /api/admin/sessions/[trackId].
+  // Same for the chair's and the rapporteur's numbers.
+  const { chairPhone: _chairPhone, secretaryPhone: _secretaryPhone, ...publicSession } = session;
   const body: TrackSessionApiResponse = {
-    session,
+    session: publicSession,
     papers: papers.map(({ phone: _phone, ...p }) => p),
   };
   return NextResponse.json(body, {

@@ -52,9 +52,13 @@ export function ContentCard({
     reload: sessionReload,
   } = useTrackSession(trackId);
 
-  // Speakers' phone numbers: only after the chair has opened the report with the PIN.
-  const speakerPhones = useSpeakerPhones(trackId);
-  const papersWithPhones = papers.map((p) => ({ ...p, phone: speakerPhones[p.slot] }));
+  // Phone numbers (speakers, chair, rapporteur): only after the chair has
+  // opened the report with the PIN.
+  const phones = useSpeakerPhones(trackId);
+  const papersWithPhones = papers.map((p) => ({ ...p, phone: phones.papers[p.slot] }));
+  const sessionWithPhones = session
+    ? { ...session, chairPhone: phones.chairPhone, secretaryPhone: phones.secretaryPhone }
+    : session;
 
   const { get } = useSiteContentValue();
   const trackTitle = track ? get(`track.${track.id}.title`, track.title) : "—";
@@ -161,7 +165,7 @@ export function ContentCard({
               >
                 {/* Session header: 4 info cells */}
                 <SessionHeader
-                  session={session}
+                  session={sessionWithPhones}
                   loading={sessionLoading}
                 />
 

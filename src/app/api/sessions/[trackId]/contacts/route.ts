@@ -14,12 +14,12 @@ const NO_STORE = { "Cache-Control": "private, no-store" };
 /**
  * GET /api/sessions/[trackId]/contacts
  *
- * The speakers' phone numbers of a session, for its chair: needs the session's
+ * The phone numbers of a session (speakers, chair, rapporteur), for its chair: needs the session's
  * report PIN (header `x-report-pin`, same throttle as the reports) or the admin.
  * A session without a PIN gives them to the admin only.
  *
- * Answer: { phones: { slot, phone }[] } — `phone` is one number per line, in
- * the same order as the paper's researcher names.
+ * Answer: { phones: { slot, phone }[], chairPhone?, secretaryPhone? } — a
+ * paper's `phone` is one number per line, in the same order as its researcher names.
  */
 export async function GET(
   request: Request,
@@ -49,13 +49,26 @@ export async function GET(
     }
   }
 
-  const rows = await db.researchPaper.findMany({
-    where: { trackId: numericId },
-    select: { slot: true, phone: true },
-    orderBy: { slot: "asc" },
-  });
+  const [rows, session] = await Promise.all([
+    db.researchPaper.findMany({
+      where: { trackId: numericId },
+      select: { slot: true, phone: true },
+      orderBy: { slot: "asc" },
+    }),
+    db.trackSession.findUnique({
+      where: { trackId: numericId },
+      select: { chairPhone: true, secretaryPhone: true },
+    }),
+  ]);
   const phones = rows
     .filter((r) => r.phone?.trim())
     .map((r) => ({ slot: r.slot, phone: r.phone as string }));
-  return NextResponse.json({ phones }, { headers: NO_STORE });
+  return NextResponse.json(
+    {
+      phones,
+      chairPhone: session?.chairPhone?.trim() || undefined,
+      secretaryPhone: session?.secretaryPhone?.trim() || undefined,
+    },
+    { headers: NO_STORE },
+  );
 }
