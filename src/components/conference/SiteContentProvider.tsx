@@ -31,8 +31,23 @@ const SiteContentContext = createContext<SiteContentContextValue>({
  * Wraps the app so every component can read editable site content via
  * `useSiteContentValue()` without re-fetching.
  */
-export function SiteContentProvider({ children }: { children: ReactNode }) {
-  const { content, loading, reload, setContent } = useSiteContent();
+export function SiteContentProvider({
+  children,
+  initialContent,
+}: {
+  children: ReactNode;
+  /**
+   * The saved content as rendered on the server (refreshed every minute), so
+   * the first paint already shows the current event — not the built-in
+   * defaults of the first conference — until /api/site-content answers.
+   */
+  initialContent?: ContentMap;
+}) {
+  const { content: fetched, loading, reload, setContent } = useSiteContent();
+  // Until the browser has its own copy, read the server's. (The hook's own
+  // state is untouched, so the admin page's optimistic merge never takes these
+  // possibly minute-old values for unsaved edits.)
+  const content = Object.keys(fetched).length > 0 || !initialContent ? fetched : initialContent;
 
   const get = useCallback(
     (key: string, fallback: string) => content[key] ?? fallback,

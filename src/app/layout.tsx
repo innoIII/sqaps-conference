@@ -3,6 +3,7 @@ import { Cairo } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SiteContentProvider } from "@/components/conference/SiteContentProvider";
+import { getAllContent } from "@/lib/site-content-server";
 
 // Cairo is the site's only typeface. next/font self-hosts it (no request to
 // Google at runtime) and serves the variable font, so every weight is covered.
@@ -47,15 +48,22 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default function RootLayout({
+// Pages are rebuilt with the saved site content at most once a minute (one
+// database read per minute, whatever the traffic), so they open on the
+// current event's texts instead of flashing the built-in defaults.
+export const revalidate = 60;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Falls back to the built-in defaults when the database is unreachable.
+  const initialContent = await getAllContent();
   return (
     <html lang="ar" dir="rtl" className={cairo.variable} suppressHydrationWarning>
       <body className="font-cairo antialiased bg-background text-foreground">
-        <SiteContentProvider>{children}</SiteContentProvider>
+        <SiteContentProvider initialContent={initialContent}>{children}</SiteContentProvider>
         <Toaster />
       </body>
     </html>

@@ -151,7 +151,7 @@ export function Header() {
               width={96}
               height={96}
               fetchPriority="high"
-              alt="شعار المؤتمر العلمي الدولي الثالث"
+              alt="شعار الجهة المشاركة"
               className="h-16 w-16 object-contain drop-shadow-2xl sm:h-20 sm:w-20 md:h-24 md:w-24"
             />
           </motion.div>
