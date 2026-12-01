@@ -658,7 +658,7 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
                         <Inbox className="h-7 w-7 text-[#D4AF37]" />
                       </span>
                       <p className="text-sm font-semibold text-[#0B1B3D]" dir="rtl">
-                        لا توجد أسئلة للجلسة {trackId} حاليًا
+                        لا توجد أسئلة {sessionLabel(get, trackId).replace(/^الجلسة/, "للجلسة")} حاليًا
                       </p>
                       <p className="text-xs text-[#6B7280]" dir="rtl">
                         ستظهر أسئلة الجمهور هنا فور طرحها عبر صفحة الإرسال

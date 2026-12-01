@@ -39,6 +39,8 @@ async function fetchQuestions(trackId: number): Promise<AudienceQuestion[]> {
         question: r.question,
         author: r.author ?? undefined,
         trackId: r.trackId,
+        // The paper the question is about (the «ورقة N» tag), as in GET /api/questions.
+        paperSlot: r.paperSlot ?? undefined,
         createdAt: r.createdAt.toISOString(),
         status: (r.status as "NEW" | "ANSWERED" | "ARCHIVED") ?? "NEW",
       }));

@@ -690,7 +690,7 @@ export function QuestionsAdmin() {
                   active ? "bg-[#D4AF37] text-[#0B1B3D]" : "bg-[#F4ECD0] text-[#0B1B3D]",
                 ].join(" ")}
               >
-                {t.id}
+                {trackNumber(get, t.id) || "★"}
               </span>
               ({count})
               {visibility.isHidden(t.id) && <HiddenBadge />}
@@ -733,7 +733,7 @@ export function QuestionsAdmin() {
               <div className="flex items-center justify-between gap-3 bg-gradient-to-l from-[#0B1B3D] to-[#07152F] px-5 py-3 text-white">
                 <div className="flex items-center gap-3">
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#D4AF37] text-sm font-extrabold text-[#0B1B3D]">
-                    {t.id}
+                    {trackNumber(get, t.id) || "★"}
                   </span>
                   <div>
                     <h4 className="flex items-center gap-2 text-sm font-bold" dir="rtl">
