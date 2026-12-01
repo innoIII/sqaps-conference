@@ -78,7 +78,17 @@ export function Header() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#F5F6F8]"
       />
 
-      <div className="relative mx-auto flex max-w-6xl flex-col items-center px-4 pb-24 pt-14 text-center sm:px-6 sm:pt-20 md:pb-32">
+      <div className="relative mx-auto flex max-w-6xl flex-col items-center px-4 pb-24 pt-8 text-center sm:px-6 sm:pt-10 md:pb-32">
+        {/* The system's name, above everything else in the hero */}
+        <p
+          className="hero-pop mb-6 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-white/5 px-4 py-1.5 text-xs font-bold tracking-wide text-[#E6C869] backdrop-blur-sm sm:mb-8 sm:px-5 sm:text-sm"
+          dir="rtl"
+        >
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#D4AF37]" aria-hidden />
+          نظام إدارة الجلسات
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#D4AF37]" aria-hidden />
+        </p>
+
         {/* Dual logos: academy (right) — vertical interactive line — conference (left) */}
         <motion.div className="hero-pop group relative flex items-center gap-3 sm:gap-5">
           {/* Academy logo (RIGHT — first in RTL) — 3D effect, no box, no glow */}
