@@ -170,7 +170,7 @@ export default function QnPage() {
             </div>
             <img
               src={conferenceLogo}
-              alt="شعار المؤتمر العلمي الدولي الثالث"
+              alt="شعار الجهة المشاركة"
               width={80}
               height={80}
               fetchPriority="high"
