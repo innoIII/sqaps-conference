@@ -21,7 +21,7 @@ import { printReport, downloadWord, type ExportDoc } from "@/lib/report-export";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { label } from "@/lib/site-settings";
 import { AiAgentChat } from "./AiAgentChat";
-import { getPin, setPin, clearPin, pinHeaders, PIN_EVENT } from "@/lib/report-pin-client";
+import { getPin, setPin, clearPin, pinHeaders, PIN_EVENT, announcePinAccepted } from "@/lib/report-pin-client";
 
 interface SessionReportEditorProps {
   trackId: number;
@@ -143,6 +143,8 @@ export function SessionReportEditor({
         }
         setLocked(false);
         setPinError(null);
+        // The PIN was accepted: the speakers' phone numbers can be shown.
+        if (r.ok && sentPin) announcePinAccepted(trackId);
         const server: string = reportData.content ?? "";
         setContent(server);
         setServerContent(server);

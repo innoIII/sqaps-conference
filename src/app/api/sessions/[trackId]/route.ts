@@ -27,7 +27,8 @@ export const maxDuration = 30;
  * GET /api/sessions/[trackId]
  *
  * Returns the session header info (time / venue / chair / secretary) and the
- * 5 research-paper slots for a track. Public — shown to all visitors.
+ * 5 research-paper slots for a track. Public — shown to all visitors
+ * (without the speakers' phone numbers).
  *
  * The chair's private report is NOT included here (it's only available via
  * /api/sessions/[trackId]/report, used by the admin iPad interface).
@@ -51,7 +52,13 @@ export async function GET(
   }
 
   const { session, papers } = await getTrackSession(numericId);
-  const body: TrackSessionApiResponse = { session, papers };
+  // Speakers' phone numbers are private: never in this public (CDN-cached)
+  // answer. The chair gets them with the session PIN (…/contacts), the admin
+  // from /api/admin/sessions/[trackId].
+  const body: TrackSessionApiResponse = {
+    session,
+    papers: papers.map(({ phone: _phone, ...p }) => p),
+  };
   return NextResponse.json(body, {
     headers: { "Cache-Control": PUBLIC_CACHE },
   });

@@ -202,7 +202,7 @@ export function ResearchPapersTable({
                       </p>
                       {phoneAt(p.phone, ri) && (
                         <div className="ps-4" dir="rtl">
-                          <PhoneLink phone={phoneAt(p.phone, ri)} name={name} />
+                          <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp />
                         </div>
                       )}
                     </div>
@@ -295,7 +295,7 @@ export function ResearchPapersTable({
                             </p>
                             {phoneAt(p.phone, ri) && (
                               <div className="ps-2" dir="rtl">
-                                <PhoneLink phone={phoneAt(p.phone, ri)} name={name} />
+                                <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp />
                               </div>
                             )}
                           </div>

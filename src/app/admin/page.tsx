@@ -123,7 +123,9 @@ export default function AdminPage() {
     setLoading(true);
     setError(null);
     setDeletedPaperSlots((prev) => (prev.length ? [] : prev)); // Clear deletion queue when switching tracks.
-    fetch(`/api/sessions/${selectedId}${fresh()}`, { cache: "no-store" })
+    // The admin route: the public one leaves out the speakers' phone numbers,
+    // and saving the form without them would wipe them.
+    fetch(`/api/admin/sessions/${selectedId}${fresh()}`, { cache: "no-store" })
       .then(async (res) => {
         if (!active) return;
         if (!res.ok) throw new Error("bad response");

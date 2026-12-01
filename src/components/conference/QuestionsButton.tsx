@@ -22,10 +22,16 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useTrackQuestions } from "@/hooks/use-track-questions";
-import { tracks as staticTracks, isTrackHidden, visibleTrackIds } from "@/lib/tracks";
+import { tracks as staticTracks, isTrackHidden, visibleTrackIds, trackNumber } from "@/lib/tracks";
 import { confirmDelete } from "@/lib/confirm-delete";
 import { useSiteContentValue } from "./SiteContentProvider";
 import type { AudienceQuestion } from "@/types";
+
+/** «الجلسة 01» — the number visitors see (not the internal id); «الجلسة» when it has none. */
+function sessionLabel(get: (key: string, fallback: string) => string, id: number): string {
+  const n = trackNumber(get, id);
+  return n ? `الجلسة ${n}` : "الجلسة";
+}
 
 /** Format an ISO date into a short Arabic relative-time string. */
 function formatRelativeTime(iso?: string): string | null {
@@ -55,6 +61,7 @@ function QuestionCard({
   /** The track id (for the AI answer API call). */
   trackId?: number;
 }) {
+  const { get } = useSiteContentValue();
   const time = formatRelativeTime(q.createdAt);
   const author = q.author?.trim();
 
@@ -146,7 +153,7 @@ function QuestionCard({
           {/* Track badge — number only (no icon) */}
           {q.trackId && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#0B1B3D]/5 px-2 py-0.5 text-[10px] font-bold text-[#0B1B3D]" dir="rtl">
-              {`الجلسة ${q.trackId}`}
+              {sessionLabel(get, q.trackId)}
             </span>
           )}
           {/* Paper badge — shows which paper this question is about */}
@@ -288,6 +295,7 @@ function QuestionForm({
     const id = i + 1;
     return {
       id,
+      number: trackNumber(get, id),
       title: get(`track.${id}.title`, `الجلسة ${id}`),
     };
   }).filter((t) => !isTrackHidden(get, t.id)); // hidden sessions are not offered
@@ -352,7 +360,7 @@ function QuestionForm({
               dir="rtl"
               title={t.title}
             >
-              <span className="text-sm font-bold">{t.id}</span>
+              <span className="text-sm font-bold">{t.number || "★"}</span>
               <span className="max-w-full truncate text-[9px] opacity-80">
                 {t.title.replace(/^المحور\s+ال?\S*\s*:\s*/, "").slice(0, 12)}
               </span>
@@ -395,7 +403,7 @@ function QuestionForm({
           </p>
         ) : (
           <p className="text-[11px] text-[#9CA3AF]" dir="rtl">
-            سيظهر سؤالك لرئيس الجلسة {trackId} فقط
+            سيظهر سؤالك لرئيس {sessionLabel(get, trackId)} فقط
           </p>
         )}
         <button
@@ -579,7 +587,7 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
                       </h3>
                       <p className="flex items-center gap-1 text-xs text-white/70" dir="rtl">
                         <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">
-                          {`الجلسة ${trackId}`}
+                          {sessionLabel(get, trackId)}
                         </span>
                         {count > 0 ? `${count} سؤال` : "لا أسئلة بعد"}
                         {newCount > 0 && ` · ${newCount} جديد`}

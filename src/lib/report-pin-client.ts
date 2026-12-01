@@ -5,6 +5,17 @@
  */
 const KEY = (trackId: number) => `sqaps-report-pin-${trackId}`;
 export const PIN_EVENT = "sqaps-report-pin";
+/** Fired (detail = trackId) when the server has accepted the stored PIN. */
+export const PIN_OK_EVENT = "sqaps-report-pin-ok";
+
+/**
+ * The report editor calls this once the server accepted the PIN, so other parts
+ * (the speakers' phone numbers) ask the server only with a PIN known to be
+ * right — a wrong PIN then counts once against the throttle, not twice.
+ */
+export function announcePinAccepted(trackId: number) {
+  window.dispatchEvent(new CustomEvent(PIN_OK_EVENT, { detail: trackId }));
+}
 
 export function getPin(trackId: number): string {
   try {

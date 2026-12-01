@@ -11,7 +11,7 @@ import {
   X,
   FileText,
 } from "lucide-react";
-import { tracks, getTrackById, isTrackHidden } from "@/lib/tracks";
+import { tracks, getTrackById, isTrackHidden, trackNumber } from "@/lib/tracks";
 import { useSiteContentValue } from "@/components/conference/SiteContentProvider";
 import { QuestionsClosedNotice } from "@/components/conference/QuestionsClosedNotice";
 import { useConferenceLogo } from "@/hooks/use-conference-logo";
@@ -126,6 +126,8 @@ export default function QnPage() {
     const staticTrack = getTrackById(id);
     return {
       id,
+      // The number visitors see (as on the main site), not the internal id.
+      number: trackNumber(get, id),
       title: get(`track.${id}.title`, staticTrack?.title ?? `الجلسة ${id}`),
       subtitle: get(`track.${id}.subtitle`, staticTrack?.subtitle ?? ""),
       folder: staticTrack?.folder ?? `track-${id}`,
@@ -209,7 +211,7 @@ export default function QnPage() {
           <div className="bg-gradient-to-l from-[#0B1B3D] to-[#07152F] px-6 py-4 text-white transition duration-300">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37] text-sm font-extrabold text-[#0B1B3D]">
-                {trackConfirmed && trackId > 0 ? trackId : "?"}
+                {trackConfirmed && trackId > 0 ? selectedTrack?.number || "★" : "?"}
               </span>
               <div className="flex-1">
                 <h2 className="text-base font-bold" dir="rtl">
@@ -217,7 +219,7 @@ export default function QnPage() {
                 </h2>
                 <p className="text-xs text-white/80" dir="rtl">
                   {trackConfirmed
-                    ? selectedTrack?.subtitle || `الجلسة ${trackId}`
+                    ? selectedTrack?.subtitle || (selectedTrack?.number ? `الجلسة ${selectedTrack.number}` : "")
                     : "اختر الجلسة أولاً لطرح سؤالك"}
                 </p>
               </div>
@@ -292,19 +294,21 @@ export default function QnPage() {
                             : "bg-gradient-to-br from-[#0B1B3D] to-[#07152F] text-[#D4AF37] group-hover:scale-110",
                         ].join(" ")}
                       >
-                        {t.id}
+                        {t.number || "★"}
                       </span>
                       {/* Title + subtitle */}
                       <div className="min-w-0 flex-1">
-                        <span
-                          className={[
-                            "block text-xs font-bold",
-                            active ? "text-[#D4AF37]" : "text-[#9CA3AF]",
-                          ].join(" ")}
-                          dir="rtl"
-                        >
-                          الجلسة {t.id}
-                        </span>
+                        {t.number && (
+                          <span
+                            className={[
+                              "block text-xs font-bold",
+                              active ? "text-[#D4AF37]" : "text-[#9CA3AF]",
+                            ].join(" ")}
+                            dir="rtl"
+                          >
+                            الجلسة {t.number}
+                          </span>
+                        )}
                         <span
                           className="mt-0.5 block text-sm font-bold leading-snug text-[#0B1B3D] line-clamp-2"
                           dir="rtl"
@@ -461,7 +465,7 @@ export default function QnPage() {
                       تم إرسال سؤالك بنجاح
                     </p>
                     <p className="text-xs text-green-700" dir="rtl">
-                      وصل سؤالك إلى رئيس الجلسة {trackId}. شكرًا لمشاركتك.
+                      وصل سؤالك إلى رئيس {selectedTrack?.number ? `الجلسة ${selectedTrack.number}` : "الجلسة"}. شكرًا لمشاركتك.
                     </p>
                     <button
                       type="button"

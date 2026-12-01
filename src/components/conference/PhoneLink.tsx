@@ -1,4 +1,4 @@
-import { Phone } from "lucide-react";
+import { Phone, MessageCircle } from "lucide-react";
 
 /** Keep only what a tel: URI accepts (digits and a leading +). */
 function telHref(phone: string): string {
@@ -7,32 +7,58 @@ function telHref(phone: string): string {
 }
 
 /**
- * A small tap-to-call phone number shown under a person's name.
+ * WhatsApp chat link (wa.me wants the full international number, digits only).
+ * A local Omani number (8 digits) gets the country code 968; "00…" loses its
+ * leading zeros. Exported for tests.
+ */
+export function whatsappHref(phone: string): string | null {
+  let digits = phone.trim().replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.length === 8) digits = `968${digits}`;
+  return digits.length >= 8 ? `https://wa.me/${digits}` : null;
+}
+
+/**
+ * A small phone number shown under a person's name. Tap to call, or with
+ * `whatsapp` tap to open a WhatsApp chat with the person.
  * Digits stay left-to-right inside the RTL layout.
  */
 export function PhoneLink({
   phone,
   name,
   tone = "light",
+  whatsapp = false,
 }: {
   phone?: string;
   name?: string;
   /** "light" on white/grey cards, "muted" for secondary placement. */
   tone?: "light" | "muted";
+  /** Open a WhatsApp chat instead of a call. */
+  whatsapp?: boolean;
 }) {
   if (!phone?.trim()) return null;
+  const wa = whatsapp ? whatsappHref(phone) : null;
+  const Icon = wa ? MessageCircle : Phone;
   return (
     <a
-      href={telHref(phone)}
-      aria-label={name ? `الاتصال بـ ${name}: ${phone}` : `الاتصال: ${phone}`}
+      href={wa ?? telHref(phone)}
+      {...(wa ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      aria-label={
+        wa
+          ? name ? `مراسلة ${name} عبر واتساب: ${phone}` : `مراسلة عبر واتساب: ${phone}`
+          : name ? `الاتصال بـ ${name}: ${phone}` : `الاتصال: ${phone}`
+      }
+      title={wa ? "مراسلة عبر واتساب" : undefined}
       className={[
         "inline-flex items-center gap-1 rounded-md text-[11px] font-semibold tabular-nums transition-colors",
-        tone === "light"
-          ? "text-[#8A6D1A] hover:text-[#0B1B3D]"
-          : "text-[#6B7280] hover:text-[#0B1B3D]",
+        wa
+          ? "text-[#128C7E] hover:text-[#0B1B3D]"
+          : tone === "light"
+            ? "text-[#8A6D1A] hover:text-[#0B1B3D]"
+            : "text-[#6B7280] hover:text-[#0B1B3D]",
       ].join(" ")}
     >
-      <Phone className="h-3 w-3 shrink-0 text-[#D4AF37]" aria-hidden />
+      <Icon className={`h-3 w-3 shrink-0 ${wa ? "text-[#25D366]" : "text-[#D4AF37]"}`} aria-hidden />
       <span dir="ltr">{phone.trim()}</span>
     </a>
   );

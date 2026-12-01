@@ -11,6 +11,7 @@ import { ResearchPapersTable } from "./ResearchPapersTable";
 import { SessionReportEditor } from "./SessionReportEditor";
 import { ContentSkeleton } from "./Skeleton";
 import { useTrackSession } from "@/hooks/use-track-session";
+import { useSpeakerPhones } from "@/hooks/use-speaker-phones";
 import { useSiteContentValue } from "./SiteContentProvider";
 import { trackNumber } from "@/lib/tracks";
 import { setting } from "@/lib/site-settings";
@@ -50,6 +51,10 @@ export function ContentCard({
     error: sessionError,
     reload: sessionReload,
   } = useTrackSession(trackId);
+
+  // Speakers' phone numbers: only after the chair has opened the report with the PIN.
+  const speakerPhones = useSpeakerPhones(trackId);
+  const papersWithPhones = papers.map((p) => ({ ...p, phone: speakerPhones[p.slot] }));
 
   const { get } = useSiteContentValue();
   const trackTitle = track ? get(`track.${track.id}.title`, track.title) : "—";
@@ -177,7 +182,7 @@ export function ContentCard({
 
                 {/* Research-papers table (4 rows × 5 cols) */}
                 <ResearchPapersTable
-                  papers={papers}
+                  papers={papersWithPhones}
                   loading={sessionLoading}
                   onPreview={handlePreviewUrl}
                 />
