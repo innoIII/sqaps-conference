@@ -50,7 +50,7 @@ function InfoCell({
             >
               {value || "—"}
             </p>
-            {value && <PhoneLink phone={phone} name={value} />}
+            {value && <PhoneLink phone={phone} name={value} whatsapp />}
             {mapHref && (
               <a
                 href={mapHref}
