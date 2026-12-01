@@ -14,6 +14,7 @@ import {
   Loader2,
   MessageSquareText,
   Save,
+  UserPlus,
 } from "lucide-react";
 import { SettingsCard } from "./SettingsCard";
 import { useSiteContentValue } from "../SiteContentProvider";
@@ -29,6 +30,7 @@ interface Draft {
   programShow: boolean;
   countdownShow: boolean;
   statsShow: boolean;
+  registerShow: boolean;
   infoTimeShow: boolean;
   infoVenueShow: boolean;
   infoChairShow: boolean;
@@ -71,6 +73,7 @@ export function DisplaySettings() {
     programShow: setting(get, "programShow") !== "0",
     countdownShow: setting(get, "countdownShow") !== "0",
     statsShow: setting(get, "statsShow") !== "0",
+    registerShow: setting(get, "registerShow") !== "0",
     infoTimeShow: setting(get, "infoTimeShow") !== "0",
     infoVenueShow: setting(get, "infoVenueShow") !== "0",
     infoChairShow: setting(get, "infoChairShow") !== "0",
@@ -106,6 +109,7 @@ export function DisplaySettings() {
       [SETTINGS.programShow.key]: form.programShow ? "1" : "0",
       [SETTINGS.countdownShow.key]: form.countdownShow ? "1" : "0",
       [SETTINGS.statsShow.key]: form.statsShow ? "1" : "0",
+      [SETTINGS.registerShow.key]: form.registerShow ? "1" : "0",
       ...Object.fromEntries(INFO_CELLS.map((c) => [SETTINGS[c.name].key, form[c.name] ? "1" : "0"])),
     };
     setSaving(true);
@@ -228,6 +232,14 @@ export function DisplaySettings() {
               checked: form.statsShow,
               set: (v: boolean) => edit({ statsShow: v }),
               note: "الأرقام أعلى الصفحة الرئيسية: الأوراق البحثية، الدول المشاركة، المشاركون، الأيام.",
+            },
+            {
+              id: "register",
+              icon: UserPlus,
+              title: "زر «التسجيل»",
+              checked: form.registerShow,
+              set: (v: boolean) => edit({ registerShow: v }),
+              note: "زر التسجيل أعلى الصفحة الرئيسية. رابطه ونصه يبقيان محفوظين في «النصوص» ويعودان عند إظهاره.",
             },
           ].map((s) => (
             <div key={s.id} className="rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] p-4">

@@ -32,6 +32,8 @@ export const SETTINGS = {
   eventNoun: { key: "site.event.noun", fallback: "المؤتمر" },
   /** Registration button in the hero; shown only when the URL is an https link. */
   registerUrl: { key: "site.register.url", fallback: "" },
+  /** Show the registration button ("0" hides it; the link and label stay saved). */
+  registerShow: { key: "site.register.show", fallback: "1" },
   registerLabel: { key: "site.register.label", fallback: "التسجيل" },
   /** Headings of each session's papers table (e.g. «المتحدثون», «المحور»). */
   papersTitle: { key: "papers.table.title", fallback: "الأوراق البحثية" },
@@ -62,8 +64,12 @@ export function eventNoun(get: (key: string, fallback: string) => string): strin
   return label(get, "eventNoun");
 }
 
-/** The registration link, only when it is a plain https URL (never javascript: and the like). */
+/**
+ * The registration link, only when the button is switched on and the link is a
+ * plain https URL (never javascript: and the like).
+ */
 export function registerUrl(get: (key: string, fallback: string) => string): string | null {
+  if (setting(get, "registerShow") === "0") return null;
   const url = setting(get, "registerUrl").trim();
   return /^https:\/\/[^\s"'<>]+$/i.test(url) ? url : null;
 }
