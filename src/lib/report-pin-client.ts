@@ -14,7 +14,24 @@ export const PIN_OK_EVENT = "sqaps-report-pin-ok";
  * right — a wrong PIN then counts once against the throttle, not twice.
  */
 export function announcePinAccepted(trackId: number) {
+  try {
+    window.sessionStorage.setItem(OK_KEY(trackId), getPin(trackId));
+  } catch {
+    // storage blocked — the numbers then wait for the editor each time
+  }
   window.dispatchEvent(new CustomEvent(PIN_OK_EVENT, { detail: trackId }));
+}
+
+/** The PIN kept for this session is the one the server last accepted in this tab. */
+const OK_KEY = (trackId: number) => `sqaps-report-pin-ok-${trackId}`;
+export function pinKnownGood(trackId: number): boolean {
+  const pin = getPin(trackId);
+  if (!pin) return false;
+  try {
+    return window.sessionStorage.getItem(OK_KEY(trackId)) === pin;
+  } catch {
+    return false;
+  }
 }
 
 export function getPin(trackId: number): string {
@@ -41,6 +58,7 @@ export function setPin(trackId: number, pin: string) {
 export function clearPin(trackId: number) {
   try {
     window.sessionStorage.removeItem(KEY(trackId));
+    window.sessionStorage.removeItem(OK_KEY(trackId));
   } catch {
     // ignore
   }

@@ -127,7 +127,18 @@ export function SessionReportEditor({
     if (loading) return; // Wait for papers to load first.
     const slotParam = selectedPaperSlot > 0 ? `&paperSlot=${selectedPaperSlot}` : "";
     const sentPin = getPin(trackId);
-    fetch(`/api/sessions/${trackId}/report?role=${role}${slotParam}`, { cache: "no-store", headers: pinHeaders(trackId) })
+    // A dropped connection or a server error (e.g. the database waking up) is retried
+    // after 1, 2 and 4 seconds before giving up — otherwise the report (and the
+    // speakers' numbers, which wait for the PIN check here) stayed empty until a refresh.
+    const load = (attempt: number): Promise<Response> =>
+      fetch(`/api/sessions/${trackId}/report?role=${role}${slotParam}`, { cache: "no-store", headers: pinHeaders(trackId) })
+        .then((r) => (r.status >= 500 && attempt < 3 ? Promise.reject(new Error(String(r.status))) : r))
+        .catch((e) =>
+          attempt < 3 && active
+            ? new Promise<Response>((res) => setTimeout(() => res(load(attempt + 1)), 1000 * 2 ** attempt))
+            : Promise.reject(e),
+        );
+    load(0)
       .then(async (r) => {
         const reportData = await r.json().catch(() => ({}));
         if (!active) return;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getPin, pinHeaders, PIN_EVENT, PIN_OK_EVENT } from "@/lib/report-pin-client";
+import { getPin, pinHeaders, pinKnownGood, PIN_EVENT, PIN_OK_EVENT } from "@/lib/report-pin-client";
 
 /** A session's private phone numbers. */
 export interface SessionPhones {
@@ -29,32 +29,49 @@ export function useSpeakerPhones(trackId: number): SessionPhones {
   useEffect(() => {
     let active = true;
     let request = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const setPhones = (phones: SessionPhones) => setState({ trackId, phones });
 
     const load = () => {
       if (!getPin(trackId)) return;
       const current = ++request;
-      fetch(`/api/sessions/${trackId}/contacts`, { cache: "no-store", headers: pinHeaders(trackId) })
-        .then(async (r) => {
-          if (!active || current !== request) return;
-          if (!r.ok) {
-            setPhones(NONE);
-            return;
-          }
-          const data = (await r.json()) as {
-            phones?: { slot: number; phone: string }[];
-            chairPhone?: string;
-            secretaryPhone?: string;
-          };
-          if (!active || current !== request) return;
-          const papers: Record<number, string> = {};
-          for (const p of data.phones ?? []) papers[p.slot] = p.phone;
-          setPhones({ papers, chairPhone: data.chairPhone, secretaryPhone: data.secretaryPhone });
-        })
-        .catch(() => {
-          if (active && current === request) setPhones(NONE);
-        });
+      clearTimeout(retryTimer);
+      const stale = () => !active || current !== request;
+      // A dropped connection or a server error (e.g. the database waking up) is
+      // retried after 1, 2 and 4 seconds; the numbers already shown stay meanwhile.
+      const retry = (attempt: number) => {
+        if (attempt < 3) retryTimer = setTimeout(() => tryOnce(attempt + 1), 1000 * 2 ** attempt);
+      };
+      const tryOnce = (attempt: number) => {
+        if (stale()) return;
+        fetch(`/api/sessions/${trackId}/contacts`, { cache: "no-store", headers: pinHeaders(trackId) })
+          .then(async (r) => {
+            if (stale()) return;
+            if (r.status >= 500) return retry(attempt);
+            if (!r.ok) {
+              setPhones(NONE); // wrong / changed PIN
+              return;
+            }
+            const data = (await r.json()) as {
+              phones?: { slot: number; phone: string }[];
+              chairPhone?: string;
+              secretaryPhone?: string;
+            };
+            if (stale()) return;
+            const papers: Record<number, string> = {};
+            for (const p of data.phones ?? []) papers[p.slot] = p.phone;
+            setPhones({ papers, chairPhone: data.chairPhone, secretaryPhone: data.secretaryPhone });
+          })
+          .catch(() => {
+            if (!stale()) retry(attempt);
+          });
+      };
+      tryOnce(0);
     };
+
+    // The PIN in this tab was already accepted: show the numbers right away,
+    // without waiting for the report editor to check it again.
+    if (pinKnownGood(trackId)) load();
 
     const onAccepted = (e: Event) => {
       if ((e as CustomEvent<number>).detail === trackId) load();
@@ -63,14 +80,22 @@ export function useSpeakerPhones(trackId: number): SessionPhones {
     const onPinChange = (e: Event) => {
       if ((e as CustomEvent<number>).detail !== trackId) return;
       request++;
+      clearTimeout(retryTimer);
       setPhones(NONE);
+    };
+    // Back on the page (another tab, phone unlocked): pick up numbers the admin added meanwhile.
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && pinKnownGood(trackId)) load();
     };
     window.addEventListener(PIN_OK_EVENT, onAccepted);
     window.addEventListener(PIN_EVENT, onPinChange);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       active = false;
+      clearTimeout(retryTimer);
       window.removeEventListener(PIN_OK_EVENT, onAccepted);
       window.removeEventListener(PIN_EVENT, onPinChange);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [trackId]);
 
