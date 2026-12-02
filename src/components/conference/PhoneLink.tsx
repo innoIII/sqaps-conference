@@ -28,6 +28,7 @@ export function PhoneLink({
   name,
   tone = "light",
   whatsapp = false,
+  boxed = false,
 }: {
   phone?: string;
   name?: string;
@@ -35,6 +36,8 @@ export function PhoneLink({
   tone?: "light" | "muted";
   /** Open a WhatsApp chat instead of a call. */
   whatsapp?: boolean;
+  /** A fixed-size bordered box, so a row of numbers lines up at one width. */
+  boxed?: boolean;
 }) {
   if (!phone?.trim()) return null;
   const wa = whatsapp ? whatsappHref(phone) : null;
@@ -51,6 +54,10 @@ export function PhoneLink({
       title={wa ? "مراسلة عبر واتساب" : undefined}
       className={[
         "inline-flex items-center gap-1 rounded-md text-[11px] font-semibold tabular-nums transition-colors",
+        boxed
+          ? "h-8 w-[9.5rem] max-w-full justify-center gap-1.5 rounded-lg border bg-white px-2 shadow-sm " +
+            (wa ? "border-[#25D366]/40 hover:border-[#25D366] hover:bg-[#F0FBF4]" : "border-[#D4AF37]/40 hover:border-[#D4AF37] hover:bg-[#FBF7EA]")
+          : "",
         wa
           ? "text-[#128C7E] hover:text-[#0B1B3D]"
           : tone === "light"

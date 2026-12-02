@@ -193,18 +193,14 @@ export function ResearchPapersTable({
               </div>
               {/* Researchers */}
               {researchers.length > 0 && (
-                <div className="mb-2 space-y-0.5">
+                <div className="mb-2 space-y-1.5">
                   {researchers.map((name, ri) => (
-                    <div key={ri}>
-                      <p className="flex items-center gap-1 text-[11px] text-[#374151]" dir="rtl">
+                    <div key={ri} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                      <p className="flex items-center gap-1 text-[11px] font-semibold text-[#374151]" dir="rtl">
                         <User className="h-3 w-3 shrink-0 text-[#9CA3AF]" aria-hidden />
                         {name}
                       </p>
-                      {phoneAt(p.phone, ri) && (
-                        <div className="ps-4" dir="rtl">
-                          <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp />
-                        </div>
-                      )}
+                      <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp boxed />
                     </div>
                   ))}
                 </div>
@@ -281,23 +277,16 @@ export function ResearchPapersTable({
               {slots.map((p, i) => {
                 const researchers = parseResearchers(p.researcher);
                 return (
-                  <td key={i} className="min-w-[160px] px-3 py-3 align-top">
+                  <td key={i} className="h-px min-w-[160px] px-3 py-3 align-top">
                     {researchers.length > 0 ? (
-                      <div className="space-y-0.5">
+                      // Name on top, phone box at the bottom — boxes line up across the row.
+                      <div className="flex h-full flex-col gap-2.5">
                         {researchers.map((name, ri) => (
-                          <div key={ri}>
-                            <p
-                              className="flex items-start gap-1 text-[11px] leading-snug text-[#374151]"
-                              dir="rtl"
-                            >
-                              <span className="mt-0.5 h-1 w-1 shrink-0 rounded-full bg-[#D4AF37]" aria-hidden />
+                          <div key={ri} className="flex flex-1 flex-col items-center justify-between gap-1.5">
+                            <p className="text-[11px] font-semibold leading-snug text-[#374151]" dir="rtl">
                               {name}
                             </p>
-                            {phoneAt(p.phone, ri) && (
-                              <div className="ps-2" dir="rtl">
-                                <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp />
-                              </div>
-                            )}
+                            <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp boxed />
                           </div>
                         ))}
                       </div>
