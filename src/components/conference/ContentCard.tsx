@@ -189,6 +189,7 @@ export function ContentCard({
                   papers={papersWithPhones}
                   loading={sessionLoading}
                   onPreview={handlePreviewUrl}
+                  axes={track ? get(`track.${track.id}.axes`, "") : ""}
                 />
 
                 {/* Chair's session report editor (saves to DB) */}

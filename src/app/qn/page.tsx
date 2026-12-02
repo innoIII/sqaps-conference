@@ -49,6 +49,8 @@ export default function QnPage() {
   // Turned off in /admin → «الإعدادات العامة» (the API refuses new questions too).
   const questionsClosed = setting(get, "questionsEnabled") === "0";
   const [trackId, setTrackId] = useState<number>(0); // 0 = not selected yet
+  // The session lists its axes once (forum style) → questions go to a speaker, not a paper title.
+  const sharedAxes = trackId > 0 && !!get(`track.${trackId}.axes`, "").trim();
   const [trackConfirmed, setTrackConfirmed] = useState(false);
   const [name, setName] = useState("");
   const [question, setQuestion] = useState("");
@@ -257,7 +259,7 @@ export default function QnPage() {
                   لا توجد جلسات متاحة حالياً
                 </p>
               )}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3">
                 {dynamicTracks.map((t) => {
                   const active = t.id === trackId;
                   return (
@@ -310,14 +312,14 @@ export default function QnPage() {
                           </span>
                         )}
                         <span
-                          className="mt-0.5 block text-sm font-bold leading-snug text-[#0B1B3D] line-clamp-2"
+                          className="mt-0.5 block text-[15px] font-bold leading-relaxed text-[#0B1B3D]"
                           dir="rtl"
                         >
-                          {t.title || `الجلسة ${t.id}`}
+                          {cardTitle(t.title || `الجلسة ${t.id}`, !!t.number)}
                         </span>
                         {t.subtitle && (
                           <span
-                            className="mt-1 block text-[11px] leading-relaxed text-[#6B7280] line-clamp-2"
+                            className="mt-1 block text-xs leading-relaxed text-[#6B7280]"
                             dir="rtl"
                           >
                             {t.subtitle}
@@ -363,14 +365,14 @@ export default function QnPage() {
                   <Loader2 className="h-4 w-4 animate-spin text-[#D4AF37]" />
                   <span className="text-xs text-[#6B7280]" dir="rtl">جاري تحميل الأوراق...</span>
                 </div>
-              ) : papers.some((p) => p.title) ? (
+              ) : papers.some((p) => p.title || p.researcher) ? (
                 <div>
                   <label
                     className="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-[#0B1B3D]"
                     dir="rtl"
                   >
                     <FileText className="h-4 w-4 text-[#D4AF37]" />
-                    الورقة البحثية
+                    {sharedAxes ? "المتحدث" : "الورقة البحثية"}
                   </label>
                   <select
                     value={paperSlot}
@@ -379,17 +381,23 @@ export default function QnPage() {
                     className="h-12 w-full appearance-none rounded-xl border border-[#E2E5EC] bg-[#F5F6F8] px-4 text-sm text-[#0B1B3D] focus:border-[#D4AF37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20"
                   >
                     <option value={0}>سؤال عام عن الجلسة</option>
-                    {papers.map((p) => {
+                    {papers.map((p, i) => {
+                      const researcher = (p.researcher ?? "").split(/\r?\n/)[0].replace(/^[\s*]+/, "").trim();
+                      // Shared axes: the speakers are listed by name only.
+                      if (sharedAxes) {
+                        return (
+                          <option key={p.slot} value={p.slot}>
+                            {researcher || `المتحدث ${i + 1}`}
+                          </option>
+                        );
+                      }
                       // Truncate long titles for the dropdown UI.
-                      const rawTitle = p.title || `ورقة ${p.slot}`;
-                      const shortTitle =
-                        rawTitle.length > 60
-                          ? rawTitle.slice(0, 60).trim() + "…"
-                          : rawTitle;
-                      const researcher = (p.researcher ?? "").split("\n")[0].replace(/^[\s*]+/, "").trim();
+                      const rawTitle = p.title || "";
+                      const shortTitle = rawTitle.length > 60 ? rawTitle.slice(0, 60).trim() + "…" : rawTitle;
+                      const text = [shortTitle, researcher].filter(Boolean).join(" — ") || `ورقة ${p.slot}`;
                       return (
                         <option key={p.slot} value={p.slot}>
-                          {`${p.slot}. ${shortTitle}${researcher ? ` — ${researcher}` : ""}`}
+                          {`${p.slot}. ${text}`}
                         </option>
                       );
                     })}
@@ -534,4 +542,14 @@ export default function QnPage() {
       </div>
     </div>
   );
+}
+
+/**
+ * A session card already shows «الجلسة 01» above the title, so the title's own
+ * «الجلسة الأولى:» prefix is dropped there; titles without such a prefix stay whole.
+ */
+function cardTitle(title: string, numbered: boolean): string {
+  if (!numbered) return title;
+  const m = title.match(/^\s*الجلسة\s+[^:]{1,20}:\s*([\s\S]+)$/);
+  return m ? m[1].trim() : title;
 }

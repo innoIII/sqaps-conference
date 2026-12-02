@@ -11,6 +11,115 @@ interface ResearchPapersTableProps {
   papers: ResearchPaper[];
   loading: boolean;
   onPreview: (url: string, name: string) => void;
+  /**
+   * The session's axes (one per line, from «محتوى الموقع» → `track.N.axes`).
+   * When set, the axes are listed once above the speakers instead of a title
+   * per speaker — several speakers share the session's axes.
+   */
+  axes?: string;
+}
+
+/** The axes as clean lines (bullets / numbers typed by the admin are dropped). */
+function parseAxes(raw?: string): string[] {
+  return (raw ?? "")
+    .split("\n")
+    .map((s) => s.replace(/^\s*(?:[•\-–*]|\d+[.)\-]|[٠-٩]+[.)\-])\s*/, "").trim())
+    .filter(Boolean);
+}
+
+/** "باحث دكتوراه: عبدالله …" → role «باحث دكتوراه» shown small above the name. */
+function splitRole(full: string): { role: string; name: string } {
+  const i = full.indexOf(":");
+  if (i > 0 && i < 30) return { role: full.slice(0, i).trim(), name: full.slice(i + 1).trim() };
+  return { role: "", name: full };
+}
+
+/** Speaker card width: 1 per row on phones, then 2, 3 and 5; a short last row is centred. */
+const CARD_W =
+  "w-full min-[480px]:w-[calc((100%-0.625rem)/2)] md:w-[calc((100%-1.25rem)/3)] xl:w-[calc((100%-2.5rem)/5)]";
+
+/**
+ * Session layout with shared axes: the axes as one numbered list, then every
+ * speaker in an equal-size card — name on top, phone box at the bottom, so all
+ * the phone boxes sit on one line.
+ */
+function AxesAndSpeakers({
+  axes,
+  slots,
+  fileColumns,
+  onPreview,
+}: {
+  axes: string[];
+  slots: ResearchPaper[];
+  fileColumns: { kind: string; label: string; url: (p: ResearchPaper) => string | undefined }[];
+  onPreview: (url: string, name: string) => void;
+}) {
+  const anyPhone = slots.some((p) => p.phone?.trim());
+  const speakers = slots.flatMap((p) =>
+    parseResearchers(p.researcher).map((name, ri) => ({ paper: p, name, phone: phoneAt(p.phone, ri), first: ri === 0 })),
+  );
+  return (
+    <div className="space-y-5 p-4 sm:p-5" dir="rtl">
+      {axes.length > 0 && (
+        <section>
+          <h5 className="mb-2.5 flex items-center gap-2 text-xs font-bold text-[#8A6D1A]">
+            <span className="h-3.5 w-1 rounded-full bg-[#D4AF37]" aria-hidden />
+            محاور الجلسة
+          </h5>
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            {axes.map((axis, i) => (
+              <li key={i} className="flex items-start gap-2.5 rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] px-3 py-2.5">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF37]" aria-hidden />
+                <p className="text-[13px] font-semibold leading-relaxed text-[#0B1B3D]">{axis}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {speakers.length > 0 && (
+        <section>
+          <h5 className="mb-2.5 flex items-center gap-2 text-xs font-bold text-[#8A6D1A]">
+            <span className="h-3.5 w-1 rounded-full bg-[#D4AF37]" aria-hidden />
+            المتحدثون
+          </h5>
+          <ul className="flex flex-wrap justify-center gap-2.5">
+            {speakers.map((s, i) => {
+              const { role, name } = splitRole(s.name);
+              return (
+                <li key={i} className={`flex flex-col rounded-xl border border-[#E2E5EC] bg-white p-3 text-center shadow-sm ${CARD_W}`}>
+                  {role && <p className="text-[10px] font-semibold text-[#6B7280]">{role}</p>}
+                  <p className={`${role ? "mt-0.5" : ""} text-[13px] font-bold leading-snug text-[#0B1B3D]`}>{name}</p>
+                  {/* Pushed to the bottom: every card's phone box lines up. */}
+                  <div className="mt-auto space-y-2 pt-3">
+                    {s.phone ? (
+                      <PhoneLink phone={s.phone} name={s.name} whatsapp boxed />
+                    ) : (
+                      // Numbers are shown (PIN entered) but this speaker has none: keep the card's shape.
+                      anyPhone && <span className="block h-9 rounded-lg border border-dashed border-[#E2E5EC]" aria-hidden />
+                    )}
+                    {s.first &&
+                      fileColumns.map((col) => {
+                        const url = col.url(s.paper);
+                        return url ? (
+                          <PdfCell
+                            key={col.kind}
+                            url={url}
+                            label={`${col.label} - ${s.name}`}
+                            onPreview={onPreview}
+                            compact
+                          />
+                        ) : null;
+                      })}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
 }
 
 /** Convert a number to Arabic-Indic digits. */
@@ -97,7 +206,9 @@ export function ResearchPapersTable({
   papers,
   loading,
   onPreview,
+  axes,
 }: ResearchPapersTableProps) {
+  const axisList = parseAxes(axes);
   const { get } = useSiteContentValue();
   const slots = papers.filter((p) => p.title || p.researcher || p.paperUrl || p.cvUrl);
   const count = slots.length;
@@ -134,7 +245,7 @@ export function ResearchPapersTable({
   }
 
   // ── Empty state ──
-  if (count === 0) {
+  if (count === 0 && axisList.length === 0) {
     return (
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -170,6 +281,10 @@ export function ResearchPapersTable({
         </span>
       </div>
 
+      {axisList.length > 0 ? (
+        <AxesAndSpeakers axes={axisList} slots={slots} fileColumns={fileColumns} onPreview={onPreview} />
+      ) : (
+        <>
       {/* ── Mobile: Card layout (< 768px) ── */}
       <div className="space-y-3 p-3 md:hidden">
         {slots.map((p, i) => {
@@ -193,14 +308,18 @@ export function ResearchPapersTable({
               </div>
               {/* Researchers */}
               {researchers.length > 0 && (
-                <div className="mb-2 space-y-1.5">
+                <div className="mb-2 space-y-0.5">
                   {researchers.map((name, ri) => (
-                    <div key={ri} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                      <p className="flex items-center gap-1 text-[11px] font-semibold text-[#374151]" dir="rtl">
+                    <div key={ri}>
+                      <p className="flex items-center gap-1 text-[11px] text-[#374151]" dir="rtl">
                         <User className="h-3 w-3 shrink-0 text-[#9CA3AF]" aria-hidden />
                         {name}
                       </p>
-                      <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp boxed />
+                      {phoneAt(p.phone, ri) && (
+                        <div className="ps-4" dir="rtl">
+                          <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp />
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -277,16 +396,23 @@ export function ResearchPapersTable({
               {slots.map((p, i) => {
                 const researchers = parseResearchers(p.researcher);
                 return (
-                  <td key={i} className="h-px min-w-[160px] px-3 py-3 align-top">
+                  <td key={i} className="min-w-[160px] px-3 py-3 align-top">
                     {researchers.length > 0 ? (
-                      // Name on top, phone box at the bottom — boxes line up across the row.
-                      <div className="flex h-full flex-col gap-2.5">
+                      <div className="space-y-0.5">
                         {researchers.map((name, ri) => (
-                          <div key={ri} className="flex flex-1 flex-col items-center justify-between gap-1.5">
-                            <p className="text-[11px] font-semibold leading-snug text-[#374151]" dir="rtl">
+                          <div key={ri}>
+                            <p
+                              className="flex items-start gap-1 text-[11px] leading-snug text-[#374151]"
+                              dir="rtl"
+                            >
+                              <span className="mt-0.5 h-1 w-1 shrink-0 rounded-full bg-[#D4AF37]" aria-hidden />
                               {name}
                             </p>
-                            <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp boxed />
+                            {phoneAt(p.phone, ri) && (
+                              <div className="ps-2" dir="rtl">
+                                <PhoneLink phone={phoneAt(p.phone, ri)} name={name} whatsapp />
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -325,6 +451,8 @@ export function ResearchPapersTable({
           </tbody>
         </table>
       </div>
+        </>
+      )}
     </motion.div>
   );
 }

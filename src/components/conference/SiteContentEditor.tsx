@@ -246,6 +246,7 @@ export function SiteContentEditor() {
         if (values[`track.${oldId}.number`] !== undefined) updated[`track.${newId}.number`] = values[`track.${oldId}.number`];
         // Hidden / shown (الإعدادات العامة) moves with the session.
         updated[`track.${newId}.hidden`] = values[`track.${oldId}.hidden`] ?? "";
+        updated[`track.${newId}.axes`] = values[`track.${oldId}.axes`] ?? "";
       }
       // Keys to delete from the global context (the old last track's keys).
       const keysToDelete: string[] = [
@@ -254,6 +255,7 @@ export function SiteContentEditor() {
         `track.${count}.number`,
         `track.${count}.icon`,
         `track.${count}.hidden`,
+        `track.${count}.axes`,
       ];
 
       // Update local editor state.
@@ -482,6 +484,23 @@ export function SiteContentEditor() {
                       value={get(`track.${id}.subtitle`) || ""}
                       onChange={(v) => set(`track.${id}.subtitle`, v)}
                     />
+                    {/* Session axes: when set, the session page shows them as one list
+                        above the speakers instead of a title per speaker. */}
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-semibold text-[#0B1B3D]" dir="rtl">
+                        محاور الجلسة{" "}
+                        <span className="font-normal text-[#9CA3AF]">
+                          (محور في كل سطر — تظهر قائمة واحدة فوق المتحدثين بدل محور لكل متحدث؛ اتركه فارغاً لعرض عنوان كل ورقة)
+                        </span>
+                      </label>
+                      <textarea
+                        value={values[`track.${id}.axes`] ?? ""}
+                        onChange={(e) => set(`track.${id}.axes`, e.target.value)}
+                        dir="rtl"
+                        rows={4}
+                        className="scroll-elegant w-full resize-y rounded-xl border border-[#E2E5EC] bg-[#F5F6F8] p-3 text-sm leading-relaxed text-[#0B1B3D] transition-colors focus:border-[#D4AF37] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20"
+                      />
+                    </div>
                   </div>
                 </div>
               ))}

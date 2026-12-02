@@ -359,7 +359,7 @@ export function SessionReportEditor({
                 <option value={0}>تقرير عام عن المحور (شامل)</option>
                 {papers.map((p) => {
                   // Truncate long titles for the dropdown UI.
-                  const rawTitle = p.title || `ورقة ${p.slot}`;
+                  const rawTitle = p.title || p.researcher?.split(/\r?\n/)[0]?.trim() || `ورقة ${p.slot}`;
                   const shortTitle =
                     rawTitle.length > 40
                       ? rawTitle.slice(0, 40).trim() + "…"

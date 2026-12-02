@@ -18,6 +18,15 @@ export function whatsappHref(phone: string): string | null {
   return digits.length >= 8 ? `https://wa.me/${digits}` : null;
 }
 
+/** One look for every number: an Omani number becomes "+968 9936 6173". */
+function displayPhone(phone: string): string {
+  let d = phone.trim().replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length === 8) d = `968${d}`;
+  if (d.length === 11 && d.startsWith("968")) return `+968 ${d.slice(3, 7)} ${d.slice(7)}`;
+  return phone.trim();
+}
+
 /**
  * A small phone number shown under a person's name. Tap to call, or with
  * `whatsapp` tap to open a WhatsApp chat with the person.
@@ -53,11 +62,11 @@ export function PhoneLink({
       }
       title={wa ? "مراسلة عبر واتساب" : undefined}
       className={[
-        "inline-flex items-center gap-1 rounded-md text-[11px] font-semibold tabular-nums transition-colors",
+        "items-center font-semibold tabular-nums transition-colors",
         boxed
-          ? "h-8 w-[9.5rem] max-w-full justify-center gap-1.5 rounded-lg border bg-white px-2 shadow-sm " +
+          ? "flex h-9 w-full justify-center gap-1.5 rounded-lg border bg-[#F7FDF9] px-2 text-[12px] " +
             (wa ? "border-[#25D366]/40 hover:border-[#25D366] hover:bg-[#F0FBF4]" : "border-[#D4AF37]/40 hover:border-[#D4AF37] hover:bg-[#FBF7EA]")
-          : "",
+          : "inline-flex gap-1 rounded-md text-[11px]",
         wa
           ? "text-[#128C7E] hover:text-[#0B1B3D]"
           : tone === "light"
@@ -66,7 +75,7 @@ export function PhoneLink({
       ].join(" ")}
     >
       <Icon className={`h-3 w-3 shrink-0 ${wa ? "text-[#25D366]" : "text-[#D4AF37]"}`} aria-hidden />
-      <span dir="ltr">{phone.trim()}</span>
+      <span dir="ltr">{boxed ? displayPhone(phone) : phone.trim()}</span>
     </a>
   );
 }

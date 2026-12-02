@@ -96,9 +96,9 @@ export async function DELETE(
         await db.siteContent.deleteMany({
           where: { key: { startsWith: `track.${newId}.` } },
         });
-        // title, subtitle, icon, number and hidden (الإعدادات العامة) move
+        // title, subtitle, icon, number, hidden (الإعدادات العامة) and axes move
         // with the session.
-        for (const suffix of ["title", "subtitle", "icon", "number", "hidden"]) {
+        for (const suffix of ["title", "subtitle", "icon", "number", "hidden", "axes"]) {
           const value = getKey(oldId, suffix);
           if (value === null) continue;
           await db.siteContent.upsert({
