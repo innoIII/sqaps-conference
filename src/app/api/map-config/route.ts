@@ -91,9 +91,25 @@ export async function GET() {
     const titles = visible.map((s) => titleOf.get(`track.${s.trackId}.title`));
     const config = row ? (JSON.parse(row.value) as { items: MapItem[] }) : null;
     const halls = hallsFromConfig(config);
+    // The current event's name and date (/admin → «محتوى الموقع»), so the map's header
+    // follows the event like every other page instead of the map's built-in text.
+    const ev = await db.siteContent.findMany({
+      where: { key: { in: ["conference.title", "conference.subtitle", "conference.academy", "conference.dates", "conference.city"] } },
+    });
+    const evOf = (k: string) => ev.find((r) => r.key === k)?.value.trim() ?? "";
+    const city = evOf("conference.city").split(/[،,]/)[0].trim();
+    const event = Object.fromEntries(
+      Object.entries({
+        ar: evOf("conference.title"),
+        sub_ar: evOf("conference.subtitle"),
+        host_ar: evOf("conference.academy"),
+        dates_ar: [evOf("conference.dates"), city].filter(Boolean).join(" · "),
+      }).filter(([, v]) => v),
+    );
     return NextResponse.json(
       {
         config,
+        event,
         halls,
         sessions: visible.map((s, i) => ({
           trackId: s.trackId,
