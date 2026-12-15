@@ -78,11 +78,12 @@ export function ConferenceCountdown() {
     const day = days[days.length - 1];
 
     // Countdown to 09:00 on the first day; "live" until 19:00 on the last day
-    // (after the closing session), then "ended".
+    // (after the closing session), then "ended". Times are Muscat time (UTC+4)
+    // whatever the visitor's clock zone.
     const startDay = days[0];
     return {
-      start: new Date(year, month, startDay, 9, 0, 0),
-      end: new Date(year, month, day, 19, 0, 0),
+      start: new Date(Date.UTC(year, month, startDay, 9 - 4, 0, 0)),
+      end: new Date(Date.UTC(year, month, day, 19 - 4, 0, 0)),
     };
   }, [get]);
   const targetDate = range?.start ?? null;

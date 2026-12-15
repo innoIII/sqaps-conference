@@ -46,7 +46,7 @@ export function TracksSection({ selectedId, onSelect }: TracksSectionProps) {
               محاور {eventNoun(get)}
             </h2>
             <p className="text-xs text-[#6B7280] sm:text-sm">
-              اختر أحد المحاور لاستعراض ملفاته وأوراقه العلمية
+              اختر أحد المحاور لاستعراض تفاصيله
             </p>
           </div>
           <span className="hidden items-center gap-1.5 rounded-full bg-[#F4ECD0] px-3 py-1 text-xs font-bold text-[#0B1B3D] sm:inline-flex">

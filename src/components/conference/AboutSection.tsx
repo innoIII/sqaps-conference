@@ -60,7 +60,7 @@ export function AboutSection() {
                 عن {noun}
               </h2>
               <p className="text-xs text-[#6B7280] sm:text-sm">
-                رؤية {noun} وأهدافه ومحاوره
+                الرؤية والأهداف والمحاور
               </p>
             </div>
           </div>

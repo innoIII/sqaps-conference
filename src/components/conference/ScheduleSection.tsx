@@ -32,7 +32,7 @@ const TYPE_META: Record<
   },
   session: {
     icon: Presentation,
-    label: "جلسة علمية",
+    label: "جلسة",
     tint: "text-[#0B1B3D]",
     bg: "bg-[#F4ECD0]",
     bar: "bg-[#0B1B3D]",
@@ -48,7 +48,7 @@ const TYPE_META: Record<
   },
   panel: {
     icon: MessagesSquare,
-    label: "ندوة حوارية",
+    label: "حوار ومناقشة",
     tint: "text-[#0B1B3D]",
     bg: "bg-[#E0E7FF]",
     bar: "bg-[#0B1B3D]",
