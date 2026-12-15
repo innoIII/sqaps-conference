@@ -342,6 +342,8 @@ a.ghost { display: inline-flex; align-items: center; justify-content: center; }
   .brand h1 { font-size: 16px; }
   .ev-sub { display: none; }
   .eyebrow { font-size: 10.5px; }
+  /* A long event name stays on one line (full name on the home page). */
+  #evName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pill { min-height: 34px; }
   .ui { padding-block: 0; }
   .mapctl { top: calc(var(--brand-h, 56px) + 10px); gap: 6px; }

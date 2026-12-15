@@ -177,7 +177,7 @@ export function Header() {
 
         {/* Conference title — gold gradient for premium feel */}
         <h1
-          className="hero-rise mt-7 pb-[0.22em] text-3xl font-extrabold leading-[1.35] tracking-tight text-balance sm:text-4xl md:text-5xl"
+          className="hero-rise mt-7 pb-[0.22em] text-[1.7rem] font-extrabold leading-[1.35] tracking-tight text-balance sm:text-4xl md:text-5xl"
           style={{
             animationDelay: "280ms",
             background: "linear-gradient(180deg, #F0D77A 0%, #D4AF37 60%, #B8941F 100%)",
@@ -191,7 +191,7 @@ export function Header() {
 
         {/* Subtitle */}
         <p
-          className="hero-rise mt-3 text-2xl font-bold leading-snug text-[#E2E8F0] sm:text-3xl md:text-4xl"
+          className="hero-rise mt-3 text-lg font-bold leading-snug text-[#E2E8F0] sm:text-3xl md:text-4xl"
           style={{ animationDelay: "380ms" }}
         >
           {get("conference.subtitle", conferenceInfo.subtitle)}
