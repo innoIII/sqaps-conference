@@ -17,22 +17,22 @@ const SITE_URL = "https://sqaps-conference.vercel.app";
 // Neutral on purpose: the event changes (conference, forum…) without a code
 // change. The tab title follows the event's content once the page loads
 // (DocumentTitle in SiteContentProvider).
-const TITLE = "نظام إدارة الجلسات | أكاديمية السلطان قابوس لعلوم الشرطة";
+const TITLE = "نظام إدارة الورش | أكاديمية السلطان قابوس لعلوم الشرطة";
 const DESCRIPTION =
-  "نظام إدارة الجلسات لفعاليات أكاديمية السلطان قابوس لعلوم الشرطة: المحاور والجلسات والمتحدثون والبرنامج ودليل القاعات.";
+  "نظام إدارة الورش لفعاليات أكاديمية السلطان قابوس لعلوم الشرطة: المحاور والجلسات والمتحدثون والبرنامج ودليل القاعات.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
-  keywords: ["أكاديمية السلطان قابوس لعلوم الشرطة", "نظام إدارة الجلسات", "نزوى", "عمان", "علوم الشرطة"],
+  keywords: ["أكاديمية السلطان قابوس لعلوم الشرطة", "نظام إدارة الورش", "نزوى", "عمان", "علوم الشرطة"],
   authors: [{ name: "أكاديمية السلطان قابوس لعلوم الشرطة" }],
   // Share card (WhatsApp / X / LinkedIn …). The image is app/opengraph-image.jpg.
   openGraph: {
     type: "website",
     locale: "ar_OM",
     url: SITE_URL,
-    siteName: "نظام إدارة الجلسات",
+    siteName: "نظام إدارة الورش",
     title: TITLE,
     description: DESCRIPTION,
   },

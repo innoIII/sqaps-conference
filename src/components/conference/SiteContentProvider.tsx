@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useCallback, useEffect, type ReactNode } from "react";
 import { useSiteContent } from "@/hooks/use-site-content";
+import { SETTINGS } from "@/lib/site-settings";
 
 type ContentMap = Record<string, string>;
 
@@ -75,9 +76,10 @@ export function SiteContentProvider({
   // The tab title follows the current event (the server title is neutral).
   const title = content["conference.title"]?.trim();
   const subtitle = content["conference.subtitle"]?.trim();
+  const systemName = content[SETTINGS.systemName.key]?.trim() || SETTINGS.systemName.fallback;
   useEffect(() => {
-    if (title) document.title = `${title}${subtitle ? ` — ${subtitle}` : ""} | نظام إدارة الجلسات`;
-  }, [title, subtitle]);
+    if (title) document.title = `${title}${subtitle ? ` — ${subtitle}` : ""} | ${systemName}`;
+  }, [title, subtitle, systemName]);
 
   return (
     <SiteContentContext.Provider

@@ -85,7 +85,7 @@ export function Header() {
           dir="rtl"
         >
           <span className="h-1.5 w-1.5 rotate-45 bg-[#D4AF37]" aria-hidden />
-          نظام إدارة الجلسات
+          {label(get, "systemName")}
           <span className="h-1.5 w-1.5 rotate-45 bg-[#D4AF37]" aria-hidden />
         </p>
 

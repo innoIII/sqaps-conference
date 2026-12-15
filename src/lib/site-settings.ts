@@ -32,6 +32,8 @@ export const SETTINGS = {
   chairLabel: { key: "session.info.chair.label", fallback: "إدارة الجلسة" },
   /** The rapporteur's report section (محضر الجلسة) under each session. */
   secretaryReportShow: { key: "session.report.secretary.show", fallback: "0" },
+  /** The system's name: the badge at the top of the home page and the tab title. */
+  systemName: { key: "site.system.name", fallback: "نظام إدارة الجلسات" },
   /** What the event is called in fixed headings: «عن المؤتمر», «محاور المؤتمر»… */
   eventNoun: { key: "site.event.noun", fallback: "المؤتمر" },
   /** Registration button in the hero; shown only when the URL is an https link. */
