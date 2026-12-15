@@ -105,13 +105,13 @@ export function Header() {
               height={96}
               fetchPriority="high"
               alt="شعار أكاديمية السلطان قابوس لعلوم الشرطة"
-              className="h-16 w-16 object-contain drop-shadow-2xl sm:h-20 sm:w-20 md:h-24 md:w-24"
+              className="h-20 w-20 object-contain drop-shadow-2xl sm:h-24 sm:w-24 md:h-28 md:w-28"
             />
           </motion.div>
 
           {/* Vertical interactive connecting line — animated gold gradient */}
           <div
-            className="relative flex h-16 w-1 flex-col items-center justify-center sm:h-20 md:h-24"
+            className="relative flex h-20 w-1 flex-col items-center justify-center sm:h-24 md:h-28"
             aria-hidden
           >
             {/* Base vertical line */}
@@ -151,7 +151,7 @@ export function Header() {
               height={96}
               fetchPriority="high"
               alt="شعار الجهة المشاركة"
-              className="h-16 w-auto max-w-[170px] object-contain drop-shadow-2xl sm:h-20 sm:max-w-[260px] md:h-24 md:max-w-[320px]"
+              className="h-20 w-auto max-w-[calc(100vw-9.5rem)] object-contain drop-shadow-2xl sm:h-24 sm:max-w-[360px] md:h-28 md:max-w-[420px]"
             />
           </motion.div>
         </motion.div>

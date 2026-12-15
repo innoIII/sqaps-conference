@@ -63,7 +63,7 @@ export function Footer() {
               <span className="flex shrink-0 items-center gap-2">
                 <img src="/logo/academy-logo.webp" alt="أكاديمية السلطان قابوس لعلوم الشرطة" className="h-12 w-12 object-contain" loading="lazy" />
                 <span className="h-8 w-px bg-gradient-to-b from-transparent via-[#D4AF37] to-transparent" aria-hidden />
-                <img src={conferenceLogo} alt="شعار الجهة المشاركة" className="h-12 w-auto max-w-[160px] object-contain" loading="lazy" />
+                <img src={conferenceLogo} alt="شعار الجهة المشاركة" className="h-14 w-auto max-w-[200px] object-contain" loading="lazy" />
               </span>
               <div>
                 <p className="text-sm font-extrabold text-[#0B1B3D]" dir="rtl">

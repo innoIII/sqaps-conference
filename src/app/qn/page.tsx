@@ -164,9 +164,9 @@ export default function QnPage() {
               width={80}
               height={80}
               fetchPriority="high"
-              className="h-16 w-16 object-contain drop-shadow-2xl sm:h-20 sm:w-20"
+              className="h-20 w-20 object-contain drop-shadow-2xl sm:h-24 sm:w-24"
             />
-            <div className="relative flex h-16 w-1 items-center justify-center sm:h-20" aria-hidden>
+            <div className="relative flex h-20 w-1 items-center justify-center sm:h-24" aria-hidden>
               <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-gradient-to-b from-[#D4AF37]/30 via-[#D4AF37] to-[#D4AF37]/30" />
               <span className="relative h-2 w-2 rotate-45 bg-[#D4AF37] shadow-md shadow-[#D4AF37]/50" />
             </div>
@@ -175,7 +175,7 @@ export default function QnPage() {
               alt="شعار الجهة المشاركة"
               height={80}
               fetchPriority="high"
-              className="h-16 w-auto max-w-[170px] object-contain drop-shadow-2xl sm:h-20 sm:max-w-[260px]"
+              className="h-20 w-auto max-w-[calc(100vw-9.5rem)] object-contain drop-shadow-2xl sm:h-24 sm:max-w-[360px]"
             />
           </div>
           <p className="text-xs font-medium tracking-wide text-white/60">
