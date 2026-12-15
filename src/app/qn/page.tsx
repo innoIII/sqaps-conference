@@ -173,10 +173,9 @@ export default function QnPage() {
             <img
               src={conferenceLogo}
               alt="شعار الجهة المشاركة"
-              width={80}
               height={80}
               fetchPriority="high"
-              className="h-16 w-16 object-contain drop-shadow-2xl sm:h-20 sm:w-20"
+              className="h-16 w-auto max-w-[170px] object-contain drop-shadow-2xl sm:h-20 sm:max-w-[260px]"
             />
           </div>
           <p className="text-xs font-medium tracking-wide text-white/60">

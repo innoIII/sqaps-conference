@@ -148,11 +148,10 @@ export function Header() {
           >
             <img
               src={conferenceLogo}
-              width={96}
               height={96}
               fetchPriority="high"
               alt="شعار الجهة المشاركة"
-              className="h-16 w-16 object-contain drop-shadow-2xl sm:h-20 sm:w-20 md:h-24 md:w-24"
+              className="h-16 w-auto max-w-[170px] object-contain drop-shadow-2xl sm:h-20 sm:max-w-[260px] md:h-24 md:max-w-[320px]"
             />
           </motion.div>
         </motion.div>

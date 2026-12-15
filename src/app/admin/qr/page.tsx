@@ -61,7 +61,7 @@ function Card({
     <article className="qr-card flex flex-col overflow-hidden rounded-2xl border-2 border-[#0B1B3D] bg-white" dir="rtl">
       <header className="flex items-center gap-3 bg-[#0B1B3D] px-5 py-3 text-white" style={{ borderBottom: "4px solid #D4AF37" }}>
         <img src="/logo/academy-logo.webp" alt="" className="h-12 w-12 object-contain" />
-        <img src={conferenceLogo} alt="" className="h-12 w-12 object-contain" />
+        <img src={conferenceLogo} alt="" className="h-12 w-auto max-w-[170px] object-contain" />
         <div className="min-w-0">
           <p className="text-xs font-bold text-[#D4AF37]">{get("conference.title", "")}</p>
           <p className="text-lg font-extrabold">دليل القاعات</p>
