@@ -93,7 +93,7 @@ export function SessionHeader({ session, loading }: SessionHeaderProps) {
       className={[
         "grid grid-cols-1 gap-3",
         count >= 2 ? "sm:grid-cols-2" : "",
-        count === 3 ? "lg:grid-cols-3" : count === 4 ? "lg:grid-cols-4" : "",
+        count === 3 ? "md:grid-cols-3" : count === 4 ? "lg:grid-cols-4" : "",
       ].join(" ")}
     >
       {shown.time && (

@@ -48,9 +48,14 @@ export function TrackList({ selectedId, onSelect }: TrackListProps) {
   const shownCount = dynamicTracks.length;
 
   // Responsive grid columns based on track count.
+  // Rows stay full: 2 → 2 columns, 4 → 2×2 then one row of 4.
   const gridCols =
-    shownCount <= 3
+    shownCount <= 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : shownCount === 3
       ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3"
+      : shownCount === 4
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
       : shownCount <= 5
         ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
         : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6";
