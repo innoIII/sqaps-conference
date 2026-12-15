@@ -90,13 +90,13 @@ export function Header() {
         </p>
 
         {/* Dual logos: academy (right) — vertical interactive line — conference (left) */}
-        <motion.div className="hero-pop group relative flex items-center gap-3 sm:gap-5">
+        <motion.div className="hero-pop group relative flex items-center gap-3 sm:grid sm:w-full sm:grid-cols-[1fr_auto_1fr] sm:gap-5">
           {/* Academy logo (RIGHT — first in RTL) — 3D effect, no box, no glow */}
           <motion.div
             whileHover={{ scale: 1.05, rotateY: -8 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="relative"
+            className="relative sm:justify-self-end"
             style={{ perspective: 1000 }}
           >
             <img
@@ -143,7 +143,7 @@ export function Header() {
             whileHover={{ scale: 1.05, rotateY: 8 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="relative"
+            className="relative min-w-0 sm:justify-self-start"
             style={{ perspective: 1000 }}
           >
             <img
@@ -151,7 +151,7 @@ export function Header() {
               height={96}
               fetchPriority="high"
               alt="شعار الجهة المشاركة"
-              className="h-20 w-auto max-w-[calc(100vw-9.5rem)] object-contain drop-shadow-2xl sm:h-24 sm:max-w-[360px] md:h-28 md:max-w-[420px]"
+              className="h-20 w-auto max-w-[calc(100vw-9.5rem)] object-contain drop-shadow-2xl sm:h-24 sm:max-w-full md:h-28"
             />
           </motion.div>
         </motion.div>

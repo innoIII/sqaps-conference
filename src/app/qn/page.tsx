@@ -157,14 +157,14 @@ export default function QnPage() {
         <div className="hero-rise mb-8 flex flex-col items-center text-center">
           {/* Dual logos — same layout as the main site header:
               academy (right) · gold line with diamond · conference (left) */}
-          <div className="mb-4 flex items-center gap-3 sm:gap-5">
+          <div className="mb-4 flex items-center gap-3 sm:grid sm:w-full sm:grid-cols-[1fr_auto_1fr] sm:gap-5">
             <img
               src="/logo/academy-logo.webp"
               alt="شعار أكاديمية السلطان قابوس لعلوم الشرطة"
               width={80}
               height={80}
               fetchPriority="high"
-              className="h-20 w-20 object-contain drop-shadow-2xl sm:h-24 sm:w-24"
+              className="h-20 w-20 object-contain drop-shadow-2xl sm:h-24 sm:w-24 sm:justify-self-end"
             />
             <div className="relative flex h-20 w-1 items-center justify-center sm:h-24" aria-hidden>
               <div className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-gradient-to-b from-[#D4AF37]/30 via-[#D4AF37] to-[#D4AF37]/30" />
@@ -175,7 +175,7 @@ export default function QnPage() {
               alt="شعار الجهة المشاركة"
               height={80}
               fetchPriority="high"
-              className="h-20 w-auto max-w-[calc(100vw-9.5rem)] object-contain drop-shadow-2xl sm:h-24 sm:max-w-[360px]"
+              className="h-20 w-auto max-w-[calc(100vw-9.5rem)] min-w-0 object-contain drop-shadow-2xl sm:h-24 sm:max-w-full sm:justify-self-start"
             />
           </div>
           <p className="text-xs font-medium tracking-wide text-white/60">
