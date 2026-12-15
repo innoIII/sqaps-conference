@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Clock, MapPin, UserCog, UserCheck } from "lucide-react";
 import type { TrackSessionInfo } from "@/types";
-import { setting } from "@/lib/site-settings";
+import { label as settingLabel, setting } from "@/lib/site-settings";
 import { PhoneLink } from "./PhoneLink";
 import { useSiteContentValue } from "./SiteContentProvider";
 
@@ -116,7 +116,7 @@ export function SessionHeader({ session, loading }: SessionHeaderProps) {
       {shown.chair && (
         <InfoCell
           icon={UserCheck}
-          label="إدارة الجلسة"
+          label={settingLabel(get, "chairLabel")}
           value={session?.chair}
           phone={session?.chairPhone}
           loading={loading}

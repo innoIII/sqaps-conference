@@ -13,7 +13,7 @@ import { trackNumber } from "@/lib/tracks";
  *     "format": "sqaps-event-import", "version": 1, "name": "…",
  *     "hideExistingSessions": true,
  *     "content":  { "<site-content key>": "<string>", … },
- *     "sessions": [ { "title", "subtitle"?, "number"?, "time"?, "venue"?, "chair"?, "secretary"?,
+ *     "sessions": [ { "title", "subtitle"?, "number"?, "time"?, "venue"?, "chair"?, "secretary"?, "axes"?,
  *                     "mapHall"?, "papers": [ { "title", "researcher" } ] } ],
  *     "schedule": [ { "label", "date",
  *                     "items": [ { "time"?, "title", "speaker"?, "type", "session"? } ] } ]
@@ -63,6 +63,8 @@ export interface ImportPaper {
 export interface ImportSession {
   title: string;
   subtitle: string;
+  /** The session's axes, one per line (shown once above its speakers). */
+  axes: string;
   /** Chip number; undefined = not set in the file (the site's default applies). */
   number?: string;
   time: string;
@@ -264,6 +266,7 @@ export function parseEventImport(text: string): ParseResult {
         sessions.push({
           title: text_(raw.title, `${where}، العنوان (title)`, true),
           subtitle: text_(raw.subtitle, `${where}، العنوان الفرعي (subtitle)`, false),
+          axes: text_(raw.axes, `${where}، محاور الجلسة (axes)`, false),
           number,
           time: text_(raw.time, `${where}، التوقيت (time)`, false),
           venue: text_(raw.venue, `${where}، المكان (venue)`, false),
@@ -460,6 +463,7 @@ export function buildImportPlan(data: EventImport, currentCount: number): Import
     const id = newIds[i];
     entries[`track.${id}.title`] = s.title;
     entries[`track.${id}.subtitle`] = s.subtitle;
+    entries[`track.${id}.axes`] = s.axes;
     if (s.number !== undefined) entries[`track.${id}.number`] = s.number;
     entries[`track.${id}.hidden`] = "";
   });

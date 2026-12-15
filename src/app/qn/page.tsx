@@ -15,7 +15,7 @@ import { tracks, getTrackById, isTrackHidden, trackNumber } from "@/lib/tracks";
 import { useSiteContentValue } from "@/components/conference/SiteContentProvider";
 import { QuestionsClosedNotice } from "@/components/conference/QuestionsClosedNotice";
 import { useConferenceLogo } from "@/hooks/use-conference-logo";
-import { setting } from "@/lib/site-settings";
+import { label as settingLabel, setting } from "@/lib/site-settings";
 
 /** A random id per browser, so the question rate limit counts people, not the venue Wi-Fi. */
 function clientId(): string {
@@ -197,7 +197,7 @@ export default function QnPage() {
             <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#D4AF37]" />
           </div>
           <p className="mt-4 text-sm text-white/70" dir="rtl">
-            اطرح سؤالك على رئيس الجلسة
+            اطرح سؤالك على {settingLabel(get, "chairLabel")}
           </p>
         </div>
 
@@ -536,7 +536,7 @@ export default function QnPage() {
           dir="rtl"
         >
           <ArrowRight className="h-3 w-3" aria-hidden />
-          الأسئلة تُرسل مباشرة لرئيس الجلسة المختارة
+          الأسئلة تُرسل مباشرة إلى {settingLabel(get, "chairLabel")} في الجلسة المختارة
         </p>
         )}
       </div>

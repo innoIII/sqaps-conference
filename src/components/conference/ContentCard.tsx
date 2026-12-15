@@ -192,13 +192,16 @@ export function ContentCard({
                   axes={track ? get(`track.${track.id}.axes`, "") : ""}
                 />
 
-                {/* Chair's session report editor (saves to DB) */}
-                <SessionReportEditor
-                  trackId={track.id}
-                  trackTitle={trackTitle}
-                  role="chair"
-                  authorName={session?.chair}
-                />
+                {/* Chair's session report editor (saves to DB) — can be switched off
+                    in admin → الإعدادات العامة (e.g. a workshop: questions only) */}
+                {setting(get, "chairReportShow") !== "0" && (
+                  <SessionReportEditor
+                    trackId={track.id}
+                    trackTitle={trackTitle}
+                    role="chair"
+                    authorName={session?.chair}
+                  />
+                )}
 
                 {/* Rapporteur's report (محضر الجلسة) — same layout, own thinker tools;
                     can be switched off in admin → الإعدادات العامة */}

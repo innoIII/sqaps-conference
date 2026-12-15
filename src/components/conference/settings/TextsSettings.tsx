@@ -33,6 +33,7 @@ const GROUPS: { title: string; fields: { name: SettingName; title: string; hint?
   {
     title: "جدول كل جلسة",
     fields: [
+      { name: "chairLabel", title: "اسم خانة رئيس الجلسة", hint: "مثل «إدارة الجلسة» أو «مقدم الجلسة»." },
       { name: "papersTitle", title: "عنوان الجدول", hint: "مثل «الأوراق البحثية» أو «المتحدثون ومحاور الجلسة»." },
       { name: "papersItemTitle", title: "اسم صف العنوان", hint: "مثل «عنوان الورقة» أو «المحور»." },
       { name: "papersItemPerson", title: "اسم صف الأشخاص", hint: "مثل «الباحثون» أو «المتحدث»." },

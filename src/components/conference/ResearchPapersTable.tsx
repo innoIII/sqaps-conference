@@ -62,10 +62,13 @@ function AxesAndSpeakers({
     <div className="space-y-5 p-4 sm:p-5" dir="rtl">
       {axes.length > 0 && (
         <section>
-          <h5 className="mb-2.5 flex items-center gap-2 text-xs font-bold text-[#8A6D1A]">
-            <span className="h-3.5 w-1 rounded-full bg-[#D4AF37]" aria-hidden />
-            محاور الجلسة
-          </h5>
+          {/* Only the axes (a workshop, no speakers): the table's title already names them. */}
+          {speakers.length > 0 && (
+            <h5 className="mb-2.5 flex items-center gap-2 text-xs font-bold text-[#8A6D1A]">
+              <span className="h-3.5 w-1 rounded-full bg-[#D4AF37]" aria-hidden />
+              محاور الجلسة
+            </h5>
+          )}
           <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {axes.map((axis, i) => (
               <li key={i} className="flex items-start gap-2.5 rounded-xl border border-[#E2E5EC] bg-[#FAFBFC] px-3 py-2.5">
@@ -277,7 +280,7 @@ export function ResearchPapersTable({
         <FileBadge className="h-4 w-4 text-[#D4AF37]" aria-hidden />
         <h4 className="text-sm font-bold text-[#0B1B3D]" dir="rtl">{tableTitle}</h4>
         <span className="ms-auto text-[11px] text-[#9CA3AF]" dir="rtl">
-          {toArabic(count)} {count === 1 ? label("papersCountOne") : label("papersCountMany")}
+          {count > 0 && `${toArabic(count)} ${count === 1 ? label("papersCountOne") : label("papersCountMany")}`}
         </span>
       </div>
 

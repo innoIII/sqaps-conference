@@ -26,6 +26,10 @@ export const SETTINGS = {
   infoVenueShow: { key: "session.info.venue.show", fallback: "1" },
   infoChairShow: { key: "session.info.chair.show", fallback: "1" },
   infoSecretaryShow: { key: "session.info.secretary.show", fallback: "1" },
+  /** The chair's report section (with the thinker) under each session ("0" hides it, e.g. a workshop). */
+  chairReportShow: { key: "session.report.chair.show", fallback: "1" },
+  /** Name of the session's chair box, e.g. «إدارة الجلسة» or «مقدم الجلسة». */
+  chairLabel: { key: "session.info.chair.label", fallback: "إدارة الجلسة" },
   /** The rapporteur's report section (محضر الجلسة) under each session. */
   secretaryReportShow: { key: "session.report.secretary.show", fallback: "0" },
   /** What the event is called in fixed headings: «عن المؤتمر», «محاور المؤتمر»… */
