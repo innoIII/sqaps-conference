@@ -473,7 +473,7 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
       <motion.button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "إغلاق أسئلة الجمهور" : "عرض أسئلة الجمهور"}
+        aria-label={open ? "إغلاق أسئلة الحضور" : "عرض أسئلة الحضور"}
         aria-expanded={open}
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -510,7 +510,7 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
           <MessageCircleQuestion className="h-5 w-5" aria-hidden />
         </motion.span>
         <span className="text-sm font-bold" dir="rtl">
-          أسئلة الجمهور
+          أسئلة الحضور
         </span>
         {count > 0 && !open && (
           <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#D4AF37] px-1.5 text-xs font-extrabold text-[#0B1B3D]">
@@ -535,7 +535,7 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
             transition={{ duration: 0.2 }}
             role="dialog"
             aria-modal="true"
-            aria-label="أسئلة الجمهور"
+            aria-label="أسئلة الحضور"
           >
             {/* Backdrop */}
             <div
@@ -561,7 +561,7 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
                     </span>
                     <div>
                       <h3 className="flex items-center gap-2 text-base font-bold sm:text-lg" dir="rtl">
-                        أسئلة الجمهور
+                        أسئلة الحضور
                         {live ? (
                           <span
                             className="inline-flex items-center gap-1 rounded-full bg-green-500/20 px-2 py-0.5 text-[10px] font-bold text-green-300"
@@ -661,7 +661,7 @@ export function QuestionsButton({ trackId }: QuestionsButtonProps) {
                         لا توجد أسئلة {sessionLabel(get, trackId).replace(/^الجلسة/, "للجلسة")} حاليًا
                       </p>
                       <p className="text-xs text-[#6B7280]" dir="rtl">
-                        ستظهر أسئلة الجمهور هنا فور طرحها عبر صفحة الإرسال
+                        ستظهر أسئلة الحضور هنا فور طرحها عبر صفحة الإرسال
                       </p>
                     </motion.div>
                   )}
